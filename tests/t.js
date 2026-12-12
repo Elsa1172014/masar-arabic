@@ -1,0 +1,10 @@
+const fs=require('fs'),vm=require('vm');const src=['c1.js','c2.js','c3.js'].map(f=>fs.readFileSync(__dirname+'/../src/'+f,'utf8')).join('\n')+';this.SK=SK;this.P=P;this.AU=AU;';
+const ctx={};vm.runInNewContext(src,ctx);const SK=ctx.SK;console.log('skills',SK.length);
+const ids=new Set(SK.map(s=>s.id));let bad=0;
+for(const s of SK){for(const p of s.pre)if(!ids.has(p)){console.log('bad pre',s.id,p);bad++}
+ const ob=s.items.filter(i=>!i.k),es=s.items.filter(i=>i.k);
+ if(es.length!==1)console.log('essay count',s.id,es.length);
+ for(const d of[1,2,3])if(!ob.some(i=>i.d===d))console.log('missing d',d,s.id);
+ for(const i of s.items){const ps=[].concat(i.p||[]);for(const p of ps){if(p.startsWith('@')){if(!ctx.AU[p.slice(1)])console.log('bad au',s.id,p)}else if(!ctx.P[p])console.log('bad p',s.id,p)}
+  if(!i.k&&(i.o.length!==4||new Set(i.o).size!==4))console.log('opts',s.id,i.a)}}
+const c={};SK.forEach(s=>c[s.s]=(c[s.s]||0)+1);console.log(c,SK.reduce((a,s)=>a+s.items.length,0),'items');

@@ -1,0 +1,10 @@
+{
+  "name": "masar-arabic",
+  "private": true,
+  "description": "مسار للغة العربية — adaptive Arabic learning platform (grades 6–12, UAE MoE + British)",
+  "scripts": {
+    "build": "sh build.sh",
+    "test": "sh build.sh && node tests/t.js && node tests/jt.js && node tests/jt2.js && node tests/jt3.js && node tests/jt5.js"
+  },
+  "devDependencies": { "jsdom": "^24.0.0" }
+}
