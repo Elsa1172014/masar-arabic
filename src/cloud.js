@@ -131,4 +131,11 @@ async function boot(){if(!sb){load();render();const n=$('note');if(n)n.insertAdj
  load();try{const{data:{session}}=await sb.auth.getSession();if(session){await afterLogin();return}}catch(e){}drawAuth()}
 document.addEventListener('click',e=>{if(ME&&e.target.closest('#demo,#reset')){e.stopImmediatePropagation();e.preventDefault()}},true);
 boot();
+
+/* ---- speaking recordings: upload to private bucket, teacher plays via signed URL ---- */
+async function onRec(sub,blob){if(!cloudS()||!sb||!ME)return;try{const ext=/ogg/.test(blob.type)?'ogg':/mp4/.test(blob.type)?'mp4':'webm',path=`${ME.id}/${sub.skill}-${sub.id}.${ext}`;
+ const{error}=await sb.storage.from('masar-speech').upload(path,blob,{contentType:blob.type.split(';')[0]||'audio/webm',upsert:true});if(error)throw error;
+ const all=subs(),x=all.find(y=>y.id===sub.id);if(x){x.audio=path;setSubs(all)}}catch(e){console.warn('rec upload',e)}}
+async function signAudio(){if(!sb)return;for(const a of document.querySelectorAll('audio[data-spath]')){const p=a.dataset.spath;a.removeAttribute('data-spath');try{const{data}=await sb.storage.from('masar-speech').createSignedUrl(p,3600);if(data&&data.signedUrl)a.src=data.signedUrl}catch(e){}}}
+new MutationObserver(()=>{if(document.querySelector('audio[data-spath]'))signAudio()}).observe(document.body,{childList:true,subtree:true});
 }

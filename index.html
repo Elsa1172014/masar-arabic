@@ -31,7 +31,7 @@ h3{font-size:17px;margin:0 0 8px}
 .wheel{width:100%;max-width:520px;display:block;margin:0 auto}
 .wheel .sl{cursor:pointer}.wheel .sl:focus{outline:none}.wheel .sl:focus-visible path.base{stroke:var(--ink);stroke-width:3}
 .wheel g.sl{transition:transform .25s}
-.wwrap{position:relative}.wheel .slabel{opacity:0;transition:opacity .15s}.wheel .sl:hover .slabel,.wheel .sl:focus-visible .slabel{opacity:1}.wheel .lw{cursor:pointer}.wheel .lw:hover path.base,.wheel .lw:focus-visible path.base{fill-opacity:.45;stroke:var(--ink);stroke-width:1.5}.wheel .lw:focus{outline:none}
+.wwrap{position:relative}.austat{font-size:13px;color:var(--mute);margin:6px 0 0}.aup,#recp,.essay audio{width:100%;margin-top:8px}.rec{border:1px dashed var(--line);border-radius:12px;padding:12px;margin:10px 0}#recb.on{background:var(--bad);border-color:var(--bad)}.wheel .slabel{opacity:0;transition:opacity .15s}.wheel .sl:hover .slabel,.wheel .sl:focus-visible .slabel{opacity:1}.wheel .lw{cursor:pointer}.wheel .lw:hover path.base,.wheel .lw:focus-visible path.base{fill-opacity:.45;stroke:var(--ink);stroke-width:1.5}.wheel .lw:focus{outline:none}
 .wles:not(:empty){margin-top:16px;border-top:1px solid var(--line);padding-top:14px}.wles .list{display:grid;gap:8px}.whd{display:flex;align-items:center;gap:8px;font-size:16px}
 .lnum{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:7px;color:#fff;font-size:12px;font-weight:700;padding:0 4px}.wpop{position:absolute;z-index:6;width:300px;max-width:92%;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(10,20,40,.22);padding:12px 14px}
 .wpop h4{margin:0 0 2px;font-size:16px;display:flex;align-items:center;gap:8px}.wpop h4 span:not(.dot){color:var(--mute);font-weight:500}.wpop .pc{margin:0 0 8px;font-size:13px;color:var(--mute)}.wpop .pc b{color:var(--ink)}
@@ -762,10 +762,17 @@ let voice=null;
 function pickVoice(){try{const vs=speechSynthesis.getVoices();voice=vs.find(v=>/^ar/i.test(v.lang))||null}catch(e){}}
 try{speechSynthesis.onvoiceschanged=pickVoice;pickVoice()}catch(e){}
 function say(k){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(AU[k].x);u.lang=voice?voice.lang:'ar-SA';if(voice)u.voice=voice;u.rate=.9;speechSynthesis.speak(u)}catch(e){const n=document.querySelector('[data-tx="'+k+'"]');if(n)n.hidden=false}}
-function stopSay(){try{speechSynthesis.cancel()}catch(e){}}
+function stopSay(){try{speechSynthesis.cancel()}catch(e){}document.querySelectorAll('audio').forEach(a=>{try{if(!a.paused)a.pause()}catch(e){}})}
+const AUC={};
+async function auUrl(k){const key='g'+GRADE+'-'+k;if(AUC[key])return AUC[key];
+ const r=await fetch(SB_URL+'/functions/v1/masar-tts',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},body:JSON.stringify({key})});const j=await r.json();if(!j.url)throw new Error(j.error||'tts');return AUC[key]=j.url}
+async function playAU(k,btn){const box=btn.closest('.aud'),au=box&&box.querySelector('audio.aup'),st=box&&box.querySelector('.austat');if(!au){say(k);return}
+ if(au.getAttribute('src')){au.currentTime=0;au.play().catch(()=>{});return}
+ st.textContent='جارٍ تجهيز المقطع الصوتي…';btn.disabled=true;
+ try{au.src=await auUrl(k);au.hidden=false;st.textContent='';await au.play().catch(()=>{})}catch(e){st.textContent='تعذّر تحميل المقطع الآن، فيُقرأ بصوت المتصفّح.';say(k)}finally{btn.disabled=false}}
 const ttsOK=()=>{try{return'speechSynthesis' in window}catch(e){return false}};
 function block(p,reveal){return[].concat(p||[]).map(k=>{
- if(k[0]==='@'){const a=AU[k.slice(1)];return`<div class="psg aud"><h3>نصّ الاستماع: ${esc(a.t)}</h3><p style="margin:0 0 8px;font-size:14px">استمع إلى النص ثم أجب. يمكنك الاستماع أكثر من مرّة.</p><div class="acts"><button class="go sm" data-say="${k.slice(1)}">استمع</button><button class="ghost sm" data-stop="1">إيقاف</button>${reveal||!ttsOK()?`<button class="ghost sm" data-show="${k.slice(1)}">إظهار النص</button>`:''}</div><div class="ptxt" data-tx="${k.slice(1)}" hidden style="margin-top:10px">${esc(a.x)}</div></div>`}
+ if(k[0]==='@'){const a=AU[k.slice(1)];return`<div class="psg aud"><h3>نصّ الاستماع: ${esc(a.t)}</h3><p style="margin:0 0 8px;font-size:14px">استمع إلى المقطع ثم أجب. يمكنك إعادة الاستماع أكثر من مرّة.</p><div class="acts"><button class="go sm" data-say="${k.slice(1)}">▶ استمع إلى المقطع</button><button class="ghost sm" data-stop="1">إيقاف</button>${reveal||!ttsOK()?`<button class="ghost sm" data-show="${k.slice(1)}">إظهار النص</button>`:''}</div><p class="austat" role="status"></p><audio class="aup" controls preload="none" hidden></audio><div class="ptxt" data-tx="${k.slice(1)}" hidden style="margin-top:10px">${esc(a.x)}</div></div>`}
  const x=P[k];return`<div class="psg"><h3>${esc(x.t)}</h3>`+(x.poem?`<div class="poem">${x.x.split('\n').map(l=>`<div>${l.split(' ... ').map(h=>`<span>${esc(h)}</span>`).join('')}</div>`).join('')}</div>`:`<div class="ptxt">${esc(x.x)}</div>`)+`</div>`}).join('')}
 const lvlChip=d=>`<span class="lvl">المستوى ${['','الأوّل: فهم مباشر','الثاني: تطبيق واستنتاج','الثالث: تحليل ونقد'][d]} ${[1,2,3].map(i=>`<b class="${i<=d?'on':''}"></b>`).join('')}</span>`;
 const sLabel=t=>esc(t.s.name)+(t.sub?' · '+esc(t.sub):'');
@@ -814,16 +821,24 @@ function check(){const fb=$('fb'),btn=$('chk');
  btn.focus()}
 /* essay */
 const words=s=>(s.trim().match(/\S+/g)||[]).length;
-function essayView(){const it=L.item;L.state='write';
+function essayView(){const it=L.item;L.state='write';L.rec=null;
  $('learn').innerHTML=head()+`<div class="qgrid ${it.p?'two':''}">${it.p?`<div>${block(it.p,1)}</div>`:''}<div>
  <div class="idea"><b>سؤال مقالي</b>اكتب إجابتك، ثم قارنها بالإجابة النموذجية وقيّمها بمعايير التصحيح. تُحفظ كتابتك ليراجعها معلّمك.</div>
- <p class="ask" style="font-size:18px">${esc(it.s)}</p><label class="sr" for="ans">إجابتك</label><textarea id="ans" placeholder="اكتب هنا..."></textarea>
- <div class="acts"><button class="go" id="sub" disabled>تسليم الإجابة</button><span class="wc" id="wc">0 كلمة</span></div><div id="eval"></div></div></div>`;$('ans').focus()}
-function submitEssay(){const it=L.item,txt=$('ans').value;$('ans').readOnly=true;$('sub').disabled=true;L.state='rate';
+ <p class="ask" style="font-size:18px">${esc(it.s)}</p>${cur_t.s.id==='speak'?`<div class="rec"><div class="sec" style="margin-top:0">سجّل إجابتك بصوتك</div><p style="margin:0 0 8px;font-size:14px;color:var(--mute)">اضغط «ابدأ التسجيل» وتحدّث بالفصحى، ثم «إيقاف». يمكنك إعادة التسجيل قبل التسليم. يصل تسجيلك إلى معلّمك ليقيّمه ببطاقة التحدث.</p><div class="acts" style="margin:0"><button class="go sm" id="recb">● ابدأ التسجيل</button><span class="wc" id="rect"></span></div><audio id="recp" controls hidden></audio></div><label class="sr" for="ans">ملاحظات أو نصّ العرض (اختياري)</label>`:'<label class="sr" for="ans">إجابتك</label>'}<textarea id="ans" placeholder="${cur_t.s.id==='speak'?'اكتب أفكار عرضك أو نصّه هنا (اختياري)...':'اكتب هنا...'}"></textarea>
+ <div class="acts"><button class="go" id="sub" disabled>تسليم الإجابة</button><span class="wc" id="wc">0 كلمة</span></div><div id="eval"></div></div></div>`;if(cur_t.s.id!=='speak')$('ans').focus()}
+let MR=null,recT=null;
+async function toggleRec(){const b=$('recb');if(MR&&MR.state==='recording'){MR.stop();return}
+ if(!navigator.mediaDevices||!window.MediaRecorder){$('rect').textContent='المتصفّح لا يدعم التسجيل. استخدم Chrome أو Edge.';return}
+ let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){$('rect').textContent='لم يُسمح باستخدام الميكروفون. اسمح به من إعدادات المتصفّح ثم أعد المحاولة.';return}
+ const ch=[];MR=new MediaRecorder(stream);MR.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};
+ MR.onstop=()=>{stream.getTracks().forEach(t=>t.stop());clearInterval(recT);L.rec=new Blob(ch,{type:MR.mimeType||'audio/webm'});const p=$('recp');if(p){p.src=URL.createObjectURL(L.rec);p.hidden=false}
+  if($('recb')){$('recb').textContent='↺ أعد التسجيل';$('recb').classList.remove('on')}if($('sub'))$('sub').disabled=false;if($('rect'))$('rect').textContent='تمّ التسجيل ('+Math.round(L.recS)+' ث). استمع إليه ثم سلّمه.'};
+ MR.start();L.recS=0;b.textContent='■ إيقاف التسجيل';b.classList.add('on');recT=setInterval(()=>{L.recS++;$('rect')&&($('rect').textContent='جارٍ التسجيل… '+String(Math.floor(L.recS/60)).padStart(2,'0')+':'+String(L.recS%60).padStart(2,'0'));if(L.recS>=300)MR.stop()},1000)}
+function submitEssay(){if(MR&&MR.state==='recording')MR.stop();const it=L.item,txt=$('ans').value;$('ans').readOnly=true;$('sub').disabled=true;L.state='rate';
  $('eval').innerHTML=`<div class="sec">الإجابة النموذجية</div><div class="model">${esc(it.m)}</div><div class="sec">قيّم إجابتك بصدق: ضع علامة على كلّ معيار تحقّق</div><div class="rub">${it.r.map((c,i)=>`<label><input type="checkbox" data-rub="${i}"><span>${esc(c)}</span></label>`).join('')}</div><div class="acts"><button class="go" id="rate">احتساب التقييم</button></div><div class="fb" id="fb" role="status"></div>`;L.txt=txt}
 function rateEssay(){if(L.state!=='rate')return;const it=L.item,cb=[...$('eval').querySelectorAll('[data-rub]')].map(x=>x.checked),ok=cb.filter(Boolean).length/cb.length>=.75;
  $('eval').querySelectorAll('input').forEach(x=>x.disabled=true);L.essayDone=true;L.state='done';
- const all=subs();all.unshift({id:Date.now(),who:'me',name:'أنت (هذا الجهاز)',skill:cur_t.id,prompt:it.s,text:L.txt,self:cb,t:Date.now(),status:'pending'});setSubs(all.slice(0,60));logEv('essay',cur_t.id,ok);
+ const all=subs();const sub={id:Date.now(),who:'me',name:'أنت (هذا الجهاز)',skill:cur_t.id,prompt:it.s,text:L.txt,self:cb,t:Date.now(),status:'pending'};if(L.rec){sub.audio=URL.createObjectURL(L.rec);sub.recS=L.recS}all.unshift(sub);setSubs(all.slice(0,60));if(L.rec&&typeof onRec==='function')onRec(sub,L.rec);logEv('essay',cur_t.id,ok);
  const fb=$('fb');if(ok){cur_t.pts=Math.min(5,Math.max(cur_t.pts,4)+1);L.streak=0;save();fb.style.color='var(--ok)';fb.textContent='أحسنت: حقّقت معظم المعايير. نقطة، وأُرسلت كتابتك إلى معلّمك.'}
  else{fb.style.color='var(--warn)';fb.textContent='لم تتحقّق المعايير بعد. لا خصم: استفد من النموذج، وستكمل بأسئلة متقدّمة. أُرسلت كتابتك إلى معلّمك.'}
  $('rate').outerHTML=`<button class="go" id="chk">التالي</button>`;$('prog').innerHTML=bars();if(cur_t.pts>=5)return finish();$('chk').focus()}
@@ -903,7 +918,7 @@ function drawTeach(){const ro=roster();const pend=allSubs().filter(s=>s.status==
   S.map(s=>`<div class="sec"><span class="dot" style="background:${s.c}"></span> ${esc(s.name)}</div><table class="tbl"><tbody>${T.filter(t=>t.s===s).map(t=>{const done=ro.filter(x=>x.st[t.id]!=='r').length;return`<tr><td>${esc(t.n)}<br><small style="color:var(--mute)">${esc(t.les)} · ${TN(t.t)}</small></td><td style="width:160px"><div class="pbar"><i style="width:${100*done/ro.length}%;background:${s.c}"></i></div><small style="color:var(--mute)">${done}/${ro.length} أنهوها</small></td><td style="width:110px">${asg.includes(t.id)?`<button class="ghost sm" data-unasg="${t.id}">إلغاء الإسناد</button>`:`<button class="go sm" data-asg="${t.id}">إسناد</button>`}</td></tr>`}).join('')}</tbody></table>`).join('')+`</div>`}
  if(tTab==='grade'){const L2=allSubs().sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1)||b.t-a.t);
   h+=`<div class="card"><h2>تصحيح الكتابة والتحدّث</h2><p class="sub">إجابات مقالية سلّمها الطلاب مع تقييمهم الذاتي. ضع علامة على المعايير المتحقّقة، واكتب ملاحظة، ثم اعتمد أو أعد للتحسين. أداء التحدّث الشفهي يُقيَّم في الصفّ بالبطاقة نفسها.</p>`+(L2.length?L2.map(s=>{const t=byId[s.skill],it=t.items.find(i=>i.k),selfN=(s.self||[]).filter(Boolean).length,isM=/^محاكاة/.test(s.prompt);
-   return`<div class="essay"><div class="lhead" style="margin:0"><strong>${esc(s.name)}</strong><span class="chip" style="background:${t.s.c}">${esc(t.n)}</span><span class="tag2 ${s.status==='ok'?'g':s.status==='ret'?'':'w'}" style="margin-inline-start:auto">${{pending:'بانتظار التصحيح',ok:'معتمدة',ret:'أُعيدت للتحسين'}[s.status]}</span></div><p style="margin:8px 0 0;font-weight:600">${esc(s.prompt)}</p><div class="txt">${esc(s.text||'(لم يكتب الطالب شيئًا)')}</div><p style="font-size:13px;color:var(--mute);margin:0">${isM?'من محاكاة الامتحان':'التقييم الذاتي: '+selfN+'/'+it.r.length+' معايير'} · ${words(s.text||'')} كلمة</p>`+
+   return`<div class="essay"><div class="lhead" style="margin:0"><strong>${esc(s.name)}</strong><span class="chip" style="background:${t.s.c}">${esc(t.n)}</span><span class="tag2 ${s.status==='ok'?'g':s.status==='ret'?'':'w'}" style="margin-inline-start:auto">${{pending:'بانتظار التصحيح',ok:'معتمدة',ret:'أُعيدت للتحسين'}[s.status]}</span></div><p style="margin:8px 0 0;font-weight:600">${esc(s.prompt)}</p>${s.audio?`<div class="sec" style="margin:8px 0 4px">تسجيل الطالب الصوتي${s.recS?' · '+s.recS+' ث':''}</div><audio controls preload="none" ${/^blob:/.test(s.audio)?`src="${esc(s.audio)}"`:`data-spath="${esc(s.audio)}"`}></audio>`:''}<div class="txt">${esc(s.text||(s.audio?'(تسجيل صوتي بلا نصّ مكتوب)':'(لم يكتب الطالب شيئًا)'))}</div><p style="font-size:13px;color:var(--mute);margin:0">${isM?'من محاكاة الامتحان':'التقييم الذاتي: '+selfN+'/'+it.r.length+' معايير'} · ${words(s.text||'')} كلمة</p>`+
    (s.status==='pending'?`<div class="rub">${it.r.map((c,i)=>`<label><input type="checkbox" data-trub="${s.who}:${s.id}" ${s.self&&s.self[i]?'checked':''}><span>${esc(c)}</span></label>`).join('')}</div><label class="sr" for="fb${s.id}">ملاحظة المعلّم</label><textarea id="fb${s.id}" placeholder="ملاحظة للطالب (اختيارية)"></textarea><div class="acts"><button class="go sm" data-grade="ok" data-sid="${s.who}:${s.id}">اعتماد</button><button class="ghost sm" data-grade="ret" data-sid="${s.who}:${s.id}">إعادة للتحسين</button></div>`:(s.fb?`<p style="font-size:14px;margin:6px 0 0">ملاحظتك: ${esc(s.fb)}</p>`:''))+`</div>`}).join(''):'<p>لا توجد كتابات بعد.</p>')+`</div>`}
  if(tTab==='exs')h+=exsView();
  $('teach').innerHTML=h}
@@ -915,7 +930,8 @@ function grade(sid,status){const[who,id]=sid.split(':'),fb=($('fb'+id)||{}).valu
 function render(){if(role==='t'){show('teach');drawTeach()}else{show('home');draw()}const[a1,b1]=glabel(GRADE);$('who').innerHTML=(role==='s'?'طالب':'المعلّم')+` · ${a1} · ${b1}<br>2026-27`}
 document.addEventListener('click',e=>{const g=s=>e.target.closest(s);let b;
  if(b=g('[data-opt]')){choose(+b.dataset.opt);return}
- if(b=g('[data-say]')){say(b.dataset.say);return}
+ if(b=g('[data-say]')){playAU(b.dataset.say,b);return}
+ if(g('#recb')){toggleRec();return}
  if(g('[data-stop]')){stopSay();return}
  if(b=g('[data-show]')){const n=document.querySelector('[data-tx="'+b.dataset.show+'"]');if(n)n.hidden=!n.hidden;return}
  if(b=g('[data-go]')){openIntro(b.dataset.go);return}
@@ -951,7 +967,7 @@ document.addEventListener('click',e=>{const g=s=>e.target.closest(s);let b;
  if(b=g('[data-popall]')){hidePop();sel=S.find(x=>x.id===b.dataset.popall);selSub=b.dataset.sub||null;role==='t'?drawTeach():draw();$('side').scrollIntoView({behavior:'smooth',block:'start'});return}
  if((b=g('.sl,.legend [data-id]'))&&b.dataset.id){const s=S.find(x=>x.id===b.dataset.id),sb=b.dataset.sub||null;if(sel===s&&selSub===sb){sel=null;selSub=null}else{sel=s;selSub=sb}hidePop();role==='t'?drawTeach():draw()}
 });
-document.addEventListener('input',e=>{if(e.target.id==='ans'){const n=words(e.target.value);$('wc').textContent=n+' كلمة';$('sub').disabled=n<15}});
+document.addEventListener('input',e=>{if(e.target.id==='ans'){const n=words(e.target.value);$('wc').textContent=n+' كلمة';$('sub').disabled=n<15&&!L.rec}});
 document.addEventListener('keydown',e=>{
  if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('.sl,#ctr,[data-row]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));return}
  if(e.target.tagName==='TEXTAREA')return;
@@ -1114,6 +1130,13 @@ async function boot(){if(!sb){load();render();const n=$('note');if(n)n.insertAdj
  load();try{const{data:{session}}=await sb.auth.getSession();if(session){await afterLogin();return}}catch(e){}drawAuth()}
 document.addEventListener('click',e=>{if(ME&&e.target.closest('#demo,#reset')){e.stopImmediatePropagation();e.preventDefault()}},true);
 boot();
+
+/* ---- speaking recordings: upload to private bucket, teacher plays via signed URL ---- */
+async function onRec(sub,blob){if(!cloudS()||!sb||!ME)return;try{const ext=/ogg/.test(blob.type)?'ogg':/mp4/.test(blob.type)?'mp4':'webm',path=`${ME.id}/${sub.skill}-${sub.id}.${ext}`;
+ const{error}=await sb.storage.from('masar-speech').upload(path,blob,{contentType:blob.type.split(';')[0]||'audio/webm',upsert:true});if(error)throw error;
+ const all=subs(),x=all.find(y=>y.id===sub.id);if(x){x.audio=path;setSubs(all)}}catch(e){console.warn('rec upload',e)}}
+async function signAudio(){if(!sb)return;for(const a of document.querySelectorAll('audio[data-spath]')){const p=a.dataset.spath;a.removeAttribute('data-spath');try{const{data}=await sb.storage.from('masar-speech').createSignedUrl(p,3600);if(data&&data.signedUrl)a.src=data.signedUrl}catch(e){}}}
+new MutationObserver(()=>{if(document.querySelector('audio[data-spath]'))signAudio()}).observe(document.body,{childList:true,subtree:true});
 }
 </script>
 </body>

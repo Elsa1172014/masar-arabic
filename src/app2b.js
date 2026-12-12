@@ -44,7 +44,7 @@ function drawTeach(){const ro=roster();const pend=allSubs().filter(s=>s.status==
   S.map(s=>`<div class="sec"><span class="dot" style="background:${s.c}"></span> ${esc(s.name)}</div><table class="tbl"><tbody>${T.filter(t=>t.s===s).map(t=>{const done=ro.filter(x=>x.st[t.id]!=='r').length;return`<tr><td>${esc(t.n)}<br><small style="color:var(--mute)">${esc(t.les)} · ${TN(t.t)}</small></td><td style="width:160px"><div class="pbar"><i style="width:${100*done/ro.length}%;background:${s.c}"></i></div><small style="color:var(--mute)">${done}/${ro.length} أنهوها</small></td><td style="width:110px">${asg.includes(t.id)?`<button class="ghost sm" data-unasg="${t.id}">إلغاء الإسناد</button>`:`<button class="go sm" data-asg="${t.id}">إسناد</button>`}</td></tr>`}).join('')}</tbody></table>`).join('')+`</div>`}
  if(tTab==='grade'){const L2=allSubs().sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1)||b.t-a.t);
   h+=`<div class="card"><h2>تصحيح الكتابة والتحدّث</h2><p class="sub">إجابات مقالية سلّمها الطلاب مع تقييمهم الذاتي. ضع علامة على المعايير المتحقّقة، واكتب ملاحظة، ثم اعتمد أو أعد للتحسين. أداء التحدّث الشفهي يُقيَّم في الصفّ بالبطاقة نفسها.</p>`+(L2.length?L2.map(s=>{const t=byId[s.skill],it=t.items.find(i=>i.k),selfN=(s.self||[]).filter(Boolean).length,isM=/^محاكاة/.test(s.prompt);
-   return`<div class="essay"><div class="lhead" style="margin:0"><strong>${esc(s.name)}</strong><span class="chip" style="background:${t.s.c}">${esc(t.n)}</span><span class="tag2 ${s.status==='ok'?'g':s.status==='ret'?'':'w'}" style="margin-inline-start:auto">${{pending:'بانتظار التصحيح',ok:'معتمدة',ret:'أُعيدت للتحسين'}[s.status]}</span></div><p style="margin:8px 0 0;font-weight:600">${esc(s.prompt)}</p><div class="txt">${esc(s.text||'(لم يكتب الطالب شيئًا)')}</div><p style="font-size:13px;color:var(--mute);margin:0">${isM?'من محاكاة الامتحان':'التقييم الذاتي: '+selfN+'/'+it.r.length+' معايير'} · ${words(s.text||'')} كلمة</p>`+
+   return`<div class="essay"><div class="lhead" style="margin:0"><strong>${esc(s.name)}</strong><span class="chip" style="background:${t.s.c}">${esc(t.n)}</span><span class="tag2 ${s.status==='ok'?'g':s.status==='ret'?'':'w'}" style="margin-inline-start:auto">${{pending:'بانتظار التصحيح',ok:'معتمدة',ret:'أُعيدت للتحسين'}[s.status]}</span></div><p style="margin:8px 0 0;font-weight:600">${esc(s.prompt)}</p>${s.audio?`<div class="sec" style="margin:8px 0 4px">تسجيل الطالب الصوتي${s.recS?' · '+s.recS+' ث':''}</div><audio controls preload="none" ${/^blob:/.test(s.audio)?`src="${esc(s.audio)}"`:`data-spath="${esc(s.audio)}"`}></audio>`:''}<div class="txt">${esc(s.text||(s.audio?'(تسجيل صوتي بلا نصّ مكتوب)':'(لم يكتب الطالب شيئًا)'))}</div><p style="font-size:13px;color:var(--mute);margin:0">${isM?'من محاكاة الامتحان':'التقييم الذاتي: '+selfN+'/'+it.r.length+' معايير'} · ${words(s.text||'')} كلمة</p>`+
    (s.status==='pending'?`<div class="rub">${it.r.map((c,i)=>`<label><input type="checkbox" data-trub="${s.who}:${s.id}" ${s.self&&s.self[i]?'checked':''}><span>${esc(c)}</span></label>`).join('')}</div><label class="sr" for="fb${s.id}">ملاحظة المعلّم</label><textarea id="fb${s.id}" placeholder="ملاحظة للطالب (اختيارية)"></textarea><div class="acts"><button class="go sm" data-grade="ok" data-sid="${s.who}:${s.id}">اعتماد</button><button class="ghost sm" data-grade="ret" data-sid="${s.who}:${s.id}">إعادة للتحسين</button></div>`:(s.fb?`<p style="font-size:14px;margin:6px 0 0">ملاحظتك: ${esc(s.fb)}</p>`:''))+`</div>`}).join(''):'<p>لا توجد كتابات بعد.</p>')+`</div>`}
  if(tTab==='exs')h+=exsView();
  $('teach').innerHTML=h}
@@ -56,7 +56,8 @@ function grade(sid,status){const[who,id]=sid.split(':'),fb=($('fb'+id)||{}).valu
 function render(){if(role==='t'){show('teach');drawTeach()}else{show('home');draw()}const[a1,b1]=glabel(GRADE);$('who').innerHTML=(role==='s'?'طالب':'المعلّم')+` · ${a1} · ${b1}<br>2026-27`}
 document.addEventListener('click',e=>{const g=s=>e.target.closest(s);let b;
  if(b=g('[data-opt]')){choose(+b.dataset.opt);return}
- if(b=g('[data-say]')){say(b.dataset.say);return}
+ if(b=g('[data-say]')){playAU(b.dataset.say,b);return}
+ if(g('#recb')){toggleRec();return}
  if(g('[data-stop]')){stopSay();return}
  if(b=g('[data-show]')){const n=document.querySelector('[data-tx="'+b.dataset.show+'"]');if(n)n.hidden=!n.hidden;return}
  if(b=g('[data-go]')){openIntro(b.dataset.go);return}
@@ -92,7 +93,7 @@ document.addEventListener('click',e=>{const g=s=>e.target.closest(s);let b;
  if(b=g('[data-popall]')){hidePop();sel=S.find(x=>x.id===b.dataset.popall);selSub=b.dataset.sub||null;role==='t'?drawTeach():draw();$('side').scrollIntoView({behavior:'smooth',block:'start'});return}
  if((b=g('.sl,.legend [data-id]'))&&b.dataset.id){const s=S.find(x=>x.id===b.dataset.id),sb=b.dataset.sub||null;if(sel===s&&selSub===sb){sel=null;selSub=null}else{sel=s;selSub=sb}hidePop();role==='t'?drawTeach():draw()}
 });
-document.addEventListener('input',e=>{if(e.target.id==='ans'){const n=words(e.target.value);$('wc').textContent=n+' كلمة';$('sub').disabled=n<15}});
+document.addEventListener('input',e=>{if(e.target.id==='ans'){const n=words(e.target.value);$('wc').textContent=n+' كلمة';$('sub').disabled=n<15&&!L.rec}});
 document.addEventListener('keydown',e=>{
  if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('.sl,#ctr,[data-row]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));return}
  if(e.target.tagName==='TEXTAREA')return;
