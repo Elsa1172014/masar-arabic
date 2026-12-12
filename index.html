@@ -766,7 +766,12 @@ function stopSay(){try{speechSynthesis.cancel()}catch(e){}document.querySelector
 const AUC={};
 async function auUrl(k){const key='g'+GRADE+'-'+k;if(AUC[key])return AUC[key];
  const r=await fetch(SB_URL+'/functions/v1/masar-tts',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},body:JSON.stringify({key})});const j=await r.json();if(!j.url)throw new Error(j.error||'tts');return AUC[key]=j.url}
-async function playAU(k,btn){const box=btn.closest('.aud'),au=box&&box.querySelector('audio.aup'),st=box&&box.querySelector('.austat');if(!au){say(k);return}
+const AUDIO_SRV=false; /* set true once an approved TTS provider or teacher recordings fill masar_audio */
+const arVoice=()=>{try{const vs=speechSynthesis.getVoices().filter(v=>/^ar/i.test(v.lang));return vs.find(v=>/natural|online|neural/i.test(v.name))||vs[0]||null}catch(e){return null}};
+async function playAU(k,btn){if(!AUDIO_SRV){const v=arVoice(),box=btn.closest('.aud'),st=box&&box.querySelector('.austat');
+ if(!v&&st){st.innerHTML='لا يوجد صوت عربي مثبّت في هذا المتصفّح. افتح المنصّة في متصفّح <b>Microsoft Edge</b> لتسمع المقطع بصوت عربي طبيعي.';return}
+ if(st)st.textContent='';voice=v;say(k);return}
+const box=btn.closest('.aud'),au=box&&box.querySelector('audio.aup'),st=box&&box.querySelector('.austat');if(!au){say(k);return}
  if(au.getAttribute('src')){au.currentTime=0;au.play().catch(()=>{});return}
  st.textContent='جارٍ تجهيز المقطع الصوتي…';btn.disabled=true;
  try{au.src=await auUrl(k);au.hidden=false;st.textContent='';await au.play().catch(()=>{})}catch(e){st.textContent='تعذّر تحميل المقطع الآن، فيُقرأ بصوت المتصفّح.';say(k)}finally{btn.disabled=false}}

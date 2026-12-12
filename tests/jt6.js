@@ -19,5 +19,5 @@ click('#startL');ok(/نمط (الكتاب|الامتحان)/.test(d.querySelecto
 ok(/المستوى الأوّل/.test(d.querySelector('#learn .lhead').textContent),'starts at level 1');
 console.log('errors',errs);if(errs.length)process.exit(1);
 // listening lesson renders a real audio player
-click('#all');click('#legend [data-id="listen"]');const lwl=d.querySelector('#wheel .lw');click(lwl);
+click('[data-back]');click('#legend [data-id="listen"]');const lwl=d.querySelector('#wheel .lw');click(lwl);
 ok(d.querySelector('#learn .aud audio.aup')&&/استمع إلى المقطع/.test(d.querySelector('#learn .aud').textContent),'listening question has an audio player');
