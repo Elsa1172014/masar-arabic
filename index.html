@@ -650,7 +650,9 @@ const store=(()=>{let ls=null;try{ls=window.localStorage;ls.setItem('_m','1');ls
  return{get(k){try{const v=ls?ls.getItem(k):mem[k];return v?JSON.parse(v):null}catch(e){return null}},set(k,v){const s=JSON.stringify(v);if(ls){try{ls.setItem(k,s);return}catch(e){}}mem[k]=s},del(k){if(ls)try{ls.removeItem(k)}catch(e){}delete mem[k]}}})();
 const GRADE=G.n,KEY='masar.ar.v2.g'+GRADE,SUBK='masar.ar.v2.subs',ASGK='masar.ar.v2.assign';
 const S=STR.map(s=>({...s}));
-const T=SK.map(k=>({...k,s:S.find(s=>s.id===k.s),st:'r',pts:0}));
+/* listening is paused until the voice key is added: set LISTEN_ON=true to restore it */
+const LISTEN_ON=false,SKV=SK.filter(k=>LISTEN_ON||k.s!=='listen'),SKIDS=new Set(SKV.map(k=>k.id));
+const T=SKV.map(k=>({...k,pre:k.pre.filter(p=>SKIDS.has(p)),s:S.find(s=>s.id===k.s),st:'r',pts:0}));
 const byId=Object.fromEntries(T.map(t=>[t.id,t]));
 const kids={};T.forEach(t=>t.pre.forEach(p=>(kids[p]=kids[p]||[]).push(t.id)));
 const anc=id=>{const o=new Set,st=[...byId[id].pre];while(st.length){const x=st.pop();if(!o.has(x)){o.add(x);st.push(...byId[x].pre)}}return o};
@@ -919,13 +921,13 @@ function drawTeach(){const ro=roster();const pend=allSubs().filter(s=>s.status==
  if(tTab==='asg'){const asg=assigned();h+=`<div class="card"><h2>المهامّ</h2><p class="sub">أسند مهارة للصفّ فتظهر في أعلى قائمة «مهامّ من معلّمك» لدى كلّ طالب. النسبة تبيّن من أنهى المهارة.</p>`+
   S.map(s=>`<div class="sec"><span class="dot" style="background:${s.c}"></span> ${esc(s.name)}</div><table class="tbl"><tbody>${T.filter(t=>t.s===s).map(t=>{const done=ro.filter(x=>x.st[t.id]!=='r').length;return`<tr><td>${esc(t.n)}<br><small style="color:var(--mute)">${esc(t.les)} · ${TN(t.t)}</small></td><td style="width:160px"><div class="pbar"><i style="width:${100*done/ro.length}%;background:${s.c}"></i></div><small style="color:var(--mute)">${done}/${ro.length} أنهوها</small></td><td style="width:110px">${asg.includes(t.id)?`<button class="ghost sm" data-unasg="${t.id}">إلغاء الإسناد</button>`:`<button class="go sm" data-asg="${t.id}">إسناد</button>`}</td></tr>`}).join('')}</tbody></table>`).join('')+`</div>`}
  if(tTab==='grade'){const L2=allSubs().sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1)||b.t-a.t);
-  h+=`<div class="card"><h2>تصحيح الكتابة والتحدّث</h2><p class="sub">إجابات مقالية سلّمها الطلاب مع تقييمهم الذاتي. ضع علامة على المعايير المتحقّقة، واكتب ملاحظة، ثم اعتمد أو أعد للتحسين. أداء التحدّث الشفهي يُقيَّم في الصفّ بالبطاقة نفسها.</p>`+(L2.length?L2.map(s=>{const t=byId[s.skill],it=t.items.find(i=>i.k),selfN=(s.self||[]).filter(Boolean).length,isM=/^محاكاة/.test(s.prompt);
+  h+=`<div class="card"><h2>تصحيح الكتابة والتحدّث</h2><p class="sub">إجابات مقالية سلّمها الطلاب مع تقييمهم الذاتي. ضع علامة على المعايير المتحقّقة، واكتب ملاحظة، ثم اعتمد أو أعد للتحسين. تسجيلات التحدّث الصوتية تظهر هنا لتستمع إليها وتقيّمها ببطاقة التحدّث.</p>`+(L2.length?L2.filter(s=>byId[s.skill]).map(s=>{const t=byId[s.skill],it=t.items.find(i=>i.k),selfN=(s.self||[]).filter(Boolean).length,isM=/^محاكاة/.test(s.prompt);
    return`<div class="essay"><div class="lhead" style="margin:0"><strong>${esc(s.name)}</strong><span class="chip" style="background:${t.s.c}">${esc(t.n)}</span><span class="tag2 ${s.status==='ok'?'g':s.status==='ret'?'':'w'}" style="margin-inline-start:auto">${{pending:'بانتظار التصحيح',ok:'معتمدة',ret:'أُعيدت للتحسين'}[s.status]}</span></div><p style="margin:8px 0 0;font-weight:600">${esc(s.prompt)}</p>${s.audio?`<div class="sec" style="margin:8px 0 4px">تسجيل الطالب الصوتي${s.recS?' · '+s.recS+' ث':''}</div><audio controls preload="none" ${/^blob:/.test(s.audio)?`src="${esc(s.audio)}"`:`data-spath="${esc(s.audio)}"`}></audio>`:''}<div class="txt">${esc(s.text||(s.audio?'(تسجيل صوتي بلا نصّ مكتوب)':'(لم يكتب الطالب شيئًا)'))}</div><p style="font-size:13px;color:var(--mute);margin:0">${isM?'من محاكاة الامتحان':'التقييم الذاتي: '+selfN+'/'+it.r.length+' معايير'} · ${words(s.text||'')} كلمة</p>`+
    (s.status==='pending'?`<div class="rub">${it.r.map((c,i)=>`<label><input type="checkbox" data-trub="${s.who}:${s.id}" ${s.self&&s.self[i]?'checked':''}><span>${esc(c)}</span></label>`).join('')}</div><label class="sr" for="fb${s.id}">ملاحظة المعلّم</label><textarea id="fb${s.id}" placeholder="ملاحظة للطالب (اختيارية)"></textarea><div class="acts"><button class="go sm" data-grade="ok" data-sid="${s.who}:${s.id}">اعتماد</button><button class="ghost sm" data-grade="ret" data-sid="${s.who}:${s.id}">إعادة للتحسين</button></div>`:(s.fb?`<p style="font-size:14px;margin:6px 0 0">ملاحظتك: ${esc(s.fb)}</p>`:''))+`</div>`}).join(''):'<p>لا توجد كتابات بعد.</p>')+`</div>`}
  if(tTab==='exs')h+=exsView();
  $('teach').innerHTML=h}
 function grade(sid,status){const[who,id]=sid.split(':'),fb=($('fb'+id)||{}).value||'';
- if(who==='me'){const a=subs();const s=a.find(x=>String(x.id)===id);if(s){s.status=status;s.fb=fb;s.seen=false;if(status==='ok'&&byId[s.skill].st==='l'){}}setSubs(a)}
+ if(who==='me'){const a=subs();const s=a.find(x=>String(x.id)===id);if(s){s.status=status;s.fb=fb;s.seen=false;if(status==='ok'&&byId[s.skill]&&byId[s.skill].st==='l'){}}setSubs(a)}
  else{const ss=store.get('masar.ar.v2.simsubs')||{};ss[id]={status,fb};store.set('masar.ar.v2.simsubs',ss)}drawTeach()}
 
 /* ===================== routing & events ===================== */

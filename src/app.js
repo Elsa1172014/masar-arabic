@@ -4,7 +4,9 @@ const store=(()=>{let ls=null;try{ls=window.localStorage;ls.setItem('_m','1');ls
  return{get(k){try{const v=ls?ls.getItem(k):mem[k];return v?JSON.parse(v):null}catch(e){return null}},set(k,v){const s=JSON.stringify(v);if(ls){try{ls.setItem(k,s);return}catch(e){}}mem[k]=s},del(k){if(ls)try{ls.removeItem(k)}catch(e){}delete mem[k]}}})();
 const GRADE=G.n,KEY='masar.ar.v2.g'+GRADE,SUBK='masar.ar.v2.subs',ASGK='masar.ar.v2.assign';
 const S=STR.map(s=>({...s}));
-const T=SK.map(k=>({...k,s:S.find(s=>s.id===k.s),st:'r',pts:0}));
+/* listening is paused until the voice key is added: set LISTEN_ON=true to restore it */
+const LISTEN_ON=false,SKV=SK.filter(k=>LISTEN_ON||k.s!=='listen'),SKIDS=new Set(SKV.map(k=>k.id));
+const T=SKV.map(k=>({...k,pre:k.pre.filter(p=>SKIDS.has(p)),s:S.find(s=>s.id===k.s),st:'r',pts:0}));
 const byId=Object.fromEntries(T.map(t=>[t.id,t]));
 const kids={};T.forEach(t=>t.pre.forEach(p=>(kids[p]=kids[p]||[]).push(t.id)));
 const anc=id=>{const o=new Set,st=[...byId[id].pre];while(st.length){const x=st.pop();if(!o.has(x)){o.add(x);st.push(...byId[x].pre)}}return o};
