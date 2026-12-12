@@ -1,5 +1,7 @@
-// masar-tts: returns a playable MP3 URL for a listening passage, generated with the official
-// Azure AI Speech REST API (secrets AZURE_SPEECH_KEY + AZURE_SPEECH_REGION).
+// masar-tts: returns a playable MP3 URL for a listening passage.
+// Provider: ElevenLabs (secret ELEVENLABS_API_KEY; optional ELEVENLABS_VOICE_ID / ELEVENLABS_VOICE_ID_2
+// for the male/female Fusha voices) or, if absent, Azure AI Speech (AZURE_SPEECH_KEY + AZURE_SPEECH_REGION).
+// Each clip is generated ONCE and cached, so the provider quota is spent only once per passage.
 // Text comes only from the masar_audio table, so callers cannot synthesise arbitrary text.
 // The first request generates the clip and caches it in the public "masar-audio" bucket.
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
@@ -12,9 +14,22 @@ const cors = {
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 const xmlEsc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
+async function eleven(text: string, female: boolean): Promise<Uint8Array> {
+  const key = Deno.env.get("ELEVENLABS_API_KEY")!;
+  const vid = (female && Deno.env.get("ELEVENLABS_VOICE_ID_2")) || Deno.env.get("ELEVENLABS_VOICE_ID") || "JBFqnCBsd6RMkjVDRZzb";
+  const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${vid}?output_format=mp3_44100_64`, {
+    method: "POST",
+    headers: { "xi-api-key": key, "Content-Type": "application/json", "Accept": "audio/mpeg" },
+    body: JSON.stringify({ text, model_id: "eleven_multilingual_v2", voice_settings: { stability: 0.55, similarity_boost: 0.75, style: 0, use_speaker_boost: true } }),
+  });
+  if (!r.ok) throw new Error(`eleven ${r.status} ${(await r.text()).slice(0, 160)}`);
+  return new Uint8Array(await r.arrayBuffer());
+}
+
 async function synth(text: string, voice: string): Promise<Uint8Array> {
+  if (Deno.env.get("ELEVENLABS_API_KEY")) return eleven(text, /Zariyah|female/i.test(voice));
   const key = Deno.env.get("AZURE_SPEECH_KEY"), region = Deno.env.get("AZURE_SPEECH_REGION");
-  if (!key || !region) throw new Error("azure_not_configured");
+  if (!key || !region) throw new Error("tts_not_configured");
   const lang = voice.slice(0, 5);
   const ssml = `<speak version="1.0" xml:lang="${lang}"><voice name="${voice}"><prosody rate="-6%">${xmlEsc(text).replace(/\n/g, '<break time="700ms"/>')}</prosody></voice></speak>`;
   const r = await fetch(`https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`, {
@@ -36,7 +51,7 @@ Deno.serve(async (req) => {
   if (error) return json({ error: "db" }, 500);
   if (!row) return json({ error: "not_found" }, 404);
   const url = (p: string) => sb.storage.from("masar-audio").getPublicUrl(p).data.publicUrl;
-  if (row.path) return json({ url: url(row.path) });
+  if (row.path) return json({ url: url(row.path), by: Deno.env.get("ELEVENLABS_API_KEY") ? "elevenlabs" : "azure" });
   try {
     const mp3 = await synth(row.text, row.voice);
     if (mp3.length < 2000) throw new Error("empty audio");
@@ -44,9 +59,9 @@ Deno.serve(async (req) => {
     const up = await sb.storage.from("masar-audio").upload(path, mp3, { contentType: "audio/mpeg", upsert: true });
     if (up.error) throw up.error;
     await sb.from("masar_audio").update({ path, updated_at: new Date().toISOString() }).eq("key", key);
-    return json({ url: url(path) });
+    return json({ url: url(path), by: Deno.env.get("ELEVENLABS_API_KEY") ? "elevenlabs" : "azure" });
   } catch (e) {
     console.error("tts failed", key, String(e));
-    return json({ error: String(e).includes("azure_not_configured") ? "not_configured" : "tts_failed" }, 503);
+    return json({ error: String(e).includes("tts_not_configured") ? "not_configured" : "tts_failed" }, 503);
   }
 });

@@ -765,14 +765,14 @@ function say(k){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtteranc
 function stopSay(){try{speechSynthesis.cancel()}catch(e){}document.querySelectorAll('audio').forEach(a=>{try{if(!a.paused)a.pause()}catch(e){}})}
 const AUC={};
 async function auUrl(k){const key='g'+GRADE+'-'+k;if(AUC[key])return AUC[key];
- const r=await fetch(SB_URL+'/functions/v1/masar-tts',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},body:JSON.stringify({key})});const j=await r.json();if(!j.url)throw new Error(j.error||'tts');return AUC[key]=j.url}
+ const r=await fetch(SB_URL+'/functions/v1/masar-tts',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},body:JSON.stringify({key})});const j=await r.json();if(!j.url)throw new Error(j.error||'tts');AUC[key+':by']=j.by;return AUC[key]=j.url}
 const ttsOK=()=>{try{return'speechSynthesis' in window}catch(e){return false}};
 const arVoice=()=>{try{const vs=speechSynthesis.getVoices().filter(v=>/^ar/i.test(v.lang));return vs.find(v=>/natural|online|neural/i.test(v.name))||vs[0]||null}catch(e){return null}};
 function browserSay(k,st){const v=arVoice();if(!v){if(st)st.innerHTML='تعذّر تحميل المقطع، ولا يوجد صوت عربي في هذا المتصفّح. جرّب لاحقًا أو افتح المنصّة في <b>Microsoft Edge</b>.';return}if(st)st.textContent='';voice=v;say(k)}
 async function playAU(k,btn){const box=btn.closest('.aud'),au=box&&box.querySelector('audio.aup'),st=box&&box.querySelector('.austat');if(!au){browserSay(k,st);return}
  if(au.getAttribute('src')){au.currentTime=0;au.play().catch(()=>{});return}
  st.textContent='جارٍ تجهيز المقطع الصوتي…';btn.disabled=true;
- try{au.src=await auUrl(k);au.hidden=false;st.textContent='';await au.play().catch(()=>{})}catch(e){au.removeAttribute('src');browserSay(k,st)}finally{btn.disabled=false}}
+ try{au.src=await auUrl(k);au.hidden=false;st.textContent=AUC['g'+GRADE+'-'+k+':by']==='elevenlabs'?'الصوت: ElevenLabs':'';await au.play().catch(()=>{})}catch(e){au.removeAttribute('src');browserSay(k,st)}finally{btn.disabled=false}}
 function block(p,reveal){return[].concat(p||[]).map(k=>{
  if(k[0]==='@'){const a=AU[k.slice(1)];return`<div class="psg aud"><h3>نصّ الاستماع: ${esc(a.t)}</h3><p style="margin:0 0 8px;font-size:14px">استمع إلى المقطع ثم أجب. يمكنك إعادة الاستماع أكثر من مرّة.</p><div class="acts"><button class="go sm" data-say="${k.slice(1)}">▶ استمع إلى المقطع</button><button class="ghost sm" data-stop="1">إيقاف</button>${reveal||!ttsOK()?`<button class="ghost sm" data-show="${k.slice(1)}">إظهار النص</button>`:''}</div><p class="austat" role="status"></p><audio class="aup" controls preload="none" hidden></audio><div class="ptxt" data-tx="${k.slice(1)}" hidden style="margin-top:10px">${esc(a.x)}</div></div>`}
  const x=P[k];return`<div class="psg"><h3>${esc(x.t)}</h3>`+(x.poem?`<div class="poem">${x.x.split('\n').map(l=>`<div>${l.split(' ... ').map(h=>`<span>${esc(h)}</span>`).join('')}</div>`).join('')}</div>`:`<div class="ptxt">${esc(x.x)}</div>`)+`</div>`}).join('')}
