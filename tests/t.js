@@ -1,4 +1,4 @@
-const fs=require('fs'),vm=require('vm');const src=['c1.js','c2.js','c3.js'].map(f=>fs.readFileSync(__dirname+'/../src/'+f,'utf8')).join('\n')+';this.SK=SK;this.P=P;this.AU=AU;';
+const fs=require('fs'),vm=require('vm');const src=['core0.js','g10/c1.js','g10/c2.js','g10/c3.js'].map(f=>fs.readFileSync(__dirname+'/../src/'+f,'utf8')).join('\n')+';this.SK=SK;this.P=P;this.AU=AU;';
 const ctx={};vm.runInNewContext(src,ctx);const SK=ctx.SK;console.log('skills',SK.length);
 const ids=new Set(SK.map(s=>s.id));let bad=0;
 for(const s of SK){for(const p of s.pre)if(!ids.has(p)){console.log('bad pre',s.id,p);bad++}

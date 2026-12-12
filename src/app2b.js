@@ -14,8 +14,8 @@ const SIMSUB=[{id:1,who:'sim',name:'مريم الكعبي',skill:'w3',prompt:'ا
 {id:2,who:'sim',name:'سلطان الفلاسي',skill:'r7',prompt:'اكتب فقرة تحليلية عن الصورة الشعرية في بيت البحتري.',text:'في البيت صورة جميلة للربيع، الشاعر يقول إنّ الربيع يضحك. هذا تشبيه للربيع بالإنسان. الصورة تجعلنا نحبّ الربيع.',self:[1,1,1,1],t:Date.now()-36e5*20,status:'pending'},
 {id:3,who:'sim',name:'لطيفة العامري',skill:'p4',prompt:'اكتب نصّ حديث بعنوان «بعد عشر سنوات من أنا؟»',text:'أُغمض عينيّ فأرى نفسي بعد عشر سنوات مهندسة طاقة متجدّدة، أقف أمام حقل من الألواح الشمسية في صحرائنا. لن يأتي هذا الحلم وحده؛ لذلك سأبدأ اليوم بثلاث خطوات: أن أتفوّق في الرياضيات والفيزياء، وأن أشارك في نادي الروبوت، وأن أقرأ كلّ شهر كتابًا عن الطاقة. قد أتعثّر، لكنّني تعلّمت أنّ الطريق يصنعه من يمشي فيه.',self:[1,1,1,1,0],t:Date.now()-36e5*30,status:'pending'}];
 function allSubs(){const local=subs();const simState=store.get('masar.ar.v2.simsubs')||{};return[...local,...SIMSUB.map(s=>({...s,...(simState[s.id]||{})}))]}
-let TSUB=ro=>'الصف العاشر · Year 11 · 2026-27 · '+ro.length+' طالبًا (صفّ تجريبي ببيانات محاكاة، والصفّ الأوّل هو تقدّمك الفعلي على هذا الجهاز)';
-let tSort='prog',tOpen=-1,exG=10;
+let TSUB=ro=>glabel(GRADE).join(' · ')+' · 2026-27 · '+ro.length+' طالبًا (صفّ تجريبي ببيانات محاكاة، والصفّ الأوّل هو تقدّمك الفعلي على هذا الجهاز)';
+let tSort='prog',tOpen=-1,exG=GRADE;
 function exsView(){const G=EXS[exG],SRC={'م':['من ملف الوزارة','g'],'ن':['على نمط الصف (لم يصل ملف هذا الفصل)','w'],'ش':['مشتقّ من نمط الصفين 9 و10','w'],'و':['من الإنترنت (مراجعات وفق الهيكل، غير رسمي)','']};
  return`<div class="card"><h2>هياكل الامتحان</h2><p class="sub">نمط موحّد في الصفوف 9–12: جزء ورقي (40 درجة) على نصّ شعري من خارج الكتاب بأسئلة مقالية ومهارات لغوية، ثم كتابة باختيار أحد موضوعين، وجزء إلكتروني (60 درجة) على نصّ سردي ونصّ معلوماتي من خارج الكتاب باختيار من متعدّد وصحّ أو خطأ. هياكل الصفوف 6–8 على النمط نفسه؛ ما وُجد منها على الإنترنت مُعلَّم بمصدره، والباقي مشتقّ إلى أن يصل ملف الوزارة.</p><div class="pills">${[6,7,8,9,10,11,12].map(g=>`<button data-exg="${g}" class="${g===exG?'on':''}">${glabel(g)[0]}</button>`).join('')}</div><div class="tgrid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">`+
  ['T1','T2','T3'].map(k=>{const x=G[k],[sl,sc]=SRC[x.s];return`<div class="kpi"><h3>${TN(k)} <span class="tag2 ${sc}">${sl}${x.y?' · '+x.y:''}</span></h3>`+
@@ -53,7 +53,7 @@ function grade(sid,status){const[who,id]=sid.split(':'),fb=($('fb'+id)||{}).valu
  else{const ss=store.get('masar.ar.v2.simsubs')||{};ss[id]={status,fb};store.set('masar.ar.v2.simsubs',ss)}drawTeach()}
 
 /* ===================== routing & events ===================== */
-function render(){if(role==='t'){show('teach');drawTeach()}else{show('home');draw()}const[a1,b1]=glabel(10);$('who').innerHTML=(role==='s'?'طالب':'المعلّم')+` · ${a1} · ${b1}<br>2026-27`}
+function render(){if(role==='t'){show('teach');drawTeach()}else{show('home');draw()}const[a1,b1]=glabel(GRADE);$('who').innerHTML=(role==='s'?'طالب':'المعلّم')+` · ${a1} · ${b1}<br>2026-27`}
 document.addEventListener('click',e=>{const g=s=>e.target.closest(s);let b;
  if(b=g('[data-opt]')){choose(+b.dataset.opt);return}
  if(b=g('[data-say]')){say(b.dataset.say);return}

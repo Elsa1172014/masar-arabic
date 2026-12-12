@@ -1,6 +1,4 @@
 /* ===== skill map + graded bank. Row: id, strand, sub-branch, name, term, prereqs, exam badge, book lesson, intro, items ===== */
-const SK=[];
-const add=(id,s,sub,n,t,pre,x,les,intro,items)=>SK.push({id,s,sub,n,t,pre,x,les,intro,items});
 
 /* ---------------- READING ---------------- */
 add('r1','read','','فهم الحديث الشريف ودلالاته','T1',[],'c','حديث شريف: حسن الخلق',{g:'تقرأ حديثًا شريفًا، وتحدّد القيمة التي يدعو إليها، وتفسّر مفرداته، وتربطه بحياتك.',p:'hadith'},[

@@ -203,9 +203,17 @@ body.cloud #demo,body.cloud #reset{display:none}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 {
-/* ===== content: Grade 10 (MoE) = Year 11 (UK) — aligned to MoE Arabic textbooks 2025-27, terms 1-3 ===== */
+const READY=[10];
+/* ===== shared content helpers & rubrics ===== */
 const Q=(d,s,a,o,e,i,p)=>({d,s,a,o,e,i,p});
 const E=(d,s,m,r,p)=>({k:'e',d,s,m,r,p});
+const SK=[];
+const add=(id,s,sub,n,t,pre,x,les,intro,items)=>SK.push({id,s,sub,n,t,pre,x,les,intro,items});
+const RW=['تنظيم النص: مقدمة وعرض وخاتمة','تسلسل الأفكار والربط بينها','توسيع الفكرة المحورية ودعمها بالشواهد والأدلة','السلامة اللغوية: النحو والإملاء وعلامات الترقيم','الثراء اللغوي ودقّة الأسلوب'];
+const RS=['المعرفة بالمادة والإجابة عن الأسئلة','تنظيم العرض في تسلسل منطقي','التواصل البصري ولغة الجسد','طريقة الإلقاء: وضوح الصوت والتحدث بالفصحى','الالتزام بالوقت وتوثيق المصادر'];
+/* ===== Grade 10 meta ===== */
+const G={n:10,name:'العاشر',M0:['r1','r3','r5','l1','n0','b0','p1','r2','n1'],L0:['w1','b1','r4','r6'],note:'المحتوى مبنيّ على كتب وزارة التربية والتعليم للصف العاشر (الفصول الثلاثة 2025–2027): دروس القراءة والاستماع والتحدث والكتابة والنحو والبلاغة كما وردت في فهارس الكتب. النصوص القرائية من تأليف المنصة على موضوعات الكتب وأنواعها، أمّا الآيات والحديث والشعر القديم فمنقولة بنصّها. نمط الأسئلة والمحاكاة يتبع هياكل امتحانات الوزارة للصفين الحادي عشر والثاني عشر: جزء إلكتروني (60 درجة) على نصّ سردي ونصّ معلوماتي من خارج الكتاب بأسئلة اختيار من متعدّد وصحّ أو خطأ، وجزء ورقي (40 درجة) على نصّ شعري خارجي بأسئلة مقالية ومهارات لغوية، ثم كتابة باختيار أحد موضوعين.'};
+/* ===== content: Grade 10 (MoE) = Year 11 (UK) — aligned to MoE Arabic textbooks 2025-27, terms 1-3 ===== */
 const P={
 hadith:{t:'حديث شريف',x:'عن النبيّ ﷺ قال: «إنَّ مِن أحبِّكم إليَّ وأقربِكم منِّي مجلسًا يومَ القيامةِ أحاسنَكم أخلاقًا، وإنَّ أبغضَكم إليَّ وأبعدَكم منِّي يومَ القيامةِ الثَّرثارونَ والمتشدِّقونَ والمتفيهِقونَ». (رواه الترمذي)'},
 samawal:{t:'من لامية السموأل',poem:1,x:'إذا المرءُ لم يدنَسْ من اللؤمِ عِرضُهُ ... فكلُّ رداءٍ يرتديهِ جميلُ\nوإنْ هوَ لم يحمِلْ على النفسِ ضيمَها ... فليسَ إلى حُسنِ الثناءِ سبيلُ\nتُعيِّرُنا أنّا قليلٌ عديدُنا ... فقلتُ لها: إنّ الكرامَ قليلُ'},
@@ -227,8 +235,6 @@ a2:{t:'كيف تكون مبدعًا؟',x:'يظنُّ كثيرونَ أنّ ال�
 a3:{t:'لا تنتمِ إلّا لنفسك',x:'يقولُ المتحدّث: لا أدعوكم إلى العزلة، ولا إلى التمرّدِ على المجتمع. لكنّني أرى أنّ كثيرًا من شبابِنا يعيشونَ بآراءِ غيرِهم؛ يلبسونَ ما يلبسُهُ المشاهير، ويحبّونَ ما يحبّهُ المتابعون. والانتماءُ الحقيقيُّ يبدأُ بأن تعرفَ قيمَكَ وتلتزمَ بها، ثمّ تختارَ أصدقاءَكَ ومواقفَكَ عن قناعة، لا عن خوفٍ من أن تكونَ مختلفًا.'},
 a4:{t:'هل تعاني من الأرق؟',x:'الأرقُ هو صعوبةُ النومِ أو الاستمرارِ فيه، ويعاني منهُ شخصٌ من كلِّ ثلاثةِ أشخاصٍ تقريبًا في مرحلةٍ ما من حياته. ومن أسبابِهِ الشائعة: القلق، وشربُ المنبّهاتِ مساءً، والنظرُ إلى الشاشاتِ قبلَ النوم. وينصحُ الأطبّاءُ بالنومِ والاستيقاظِ في موعدٍ ثابت، وإبعادِ الهاتفِ عن السريرِ قبلَ ساعةٍ على الأقلّ، وتجنّبِ القهوةِ بعدَ العصر. فإن استمرَّ الأرقُ أكثرَ من شهر، فلا بدَّ من مراجعةِ الطبيب.'}};
 /* ===== skill map + graded bank. Row: id, strand, sub-branch, name, term, prereqs, exam badge, book lesson, intro, items ===== */
-const SK=[];
-const add=(id,s,sub,n,t,pre,x,les,intro,items)=>SK.push({id,s,sub,n,t,pre,x,les,intro,items});
 
 /* ---------------- READING ---------------- */
 add('r1','read','','فهم الحديث الشريف ودلالاته','T1',[],'c','حديث شريف: حسن الخلق',{g:'تقرأ حديثًا شريفًا، وتحدّد القيمة التي يدعو إليها، وتفسّر مفرداته، وتربطه بحياتك.',p:'hadith'},[
@@ -360,8 +366,6 @@ Q(2,'','متى تجب مراجعة الطبيب؟',['إذا استمرّ الأ�
 Q(3,'','ما الترتيب الذي اتّبعه المتحدّث؟',['تعريف ثم أسباب ثم نصائح ثم متى نراجع الطبيب','نصائح ثم تعريف','قصة ثم نصيحة','أسباب فقط'],'بناء النص: التعريف ← الأسباب ← النصائح ← الحالة التي تستدعي الطبيب.','تتبّع أجزاء النص','@a4'),
 E(3,'اكتب رسالة قصيرة (60–80 كلمة) إلى صديق يعاني من الأرق، تنصحه فيها بثلاث نصائح مما سمعت.','عزيزي أحمد، علمتُ أنّك تعاني من الأرق هذه الأيام، فإليك ثلاث نصائح سمعتها من مختصّ: نَم واستيقظ في موعد ثابت كلّ يوم، وأبعد هاتفك عن سريرك قبل النوم بساعة على الأقلّ، وتجنّب القهوة بعد العصر. وإذا استمرّ الأرق أكثر من شهر فراجع الطبيب. أتمنّى لك نومًا هانئًا.',['شكل الرسالة: تحية وخاتمة','ثلاث نصائح صحيحة مما سُمع','أسلوب ودود مناسب','لغة سليمة'],'@a4')]);
 /* ---------------- LANGUAGE: grammar & morphology ---------------- */
-const RW=['تنظيم النص: مقدمة وعرض وخاتمة','تسلسل الأفكار والربط بينها','توسيع الفكرة المحورية ودعمها بالشواهد والأدلة','السلامة اللغوية: النحو والإملاء وعلامات الترقيم','الثراء اللغوي ودقّة الأسلوب'];
-const RS=['المعرفة بالمادة والإجابة عن الأسئلة','تنظيم العرض في تسلسل منطقي','التواصل البصري ولغة الجسد','طريقة الإلقاء: وضوح الصوت والتحدث بالفصحى','الالتزام بالوقت وتوثيق المصادر'];
 add('n0','lang','النحو والصرف','اسم الفاعل (تمهيدي)','T1',[],'f','تمهيد: المشتقات',{g:'مهارة تمهيدية تسبق صيغ المبالغة.',r:'يُصاغ اسم الفاعل من الفعل الثلاثي على وزن «فاعِل» (كتب ← كاتِب)، ومن غير الثلاثي على وزن مضارعه بإبدال حرف المضارعة ميمًا مضمومة وكسر ما قبل الآخر (يستخرج ← مُستخرِج). ويدلّ على من قام بالفعل، ويعمل عمل فعله.',x:[['حضرَ الكاتبُ مبكّرًا.','«الكاتب»: اسم فاعل من الثلاثي «كتب».'],['المُعلِّمُ مُرشِدٌ طلّابَه.','«مُرشِد» اسم فاعل من «أرشد»، و«طلّابَه» مفعول به له.']]},[
 Q(1,'حضرَ [[الكاتبُ]] مبكّرًا.','ما نوع الكلمة المظلّلة؟',['اسم فاعل من الثلاثي','اسم مفعول','صيغة مبالغة','صفة مشبهة'],'«كاتب» على وزن فاعِل من الفعل الثلاثي «كتب».','وزن فاعِل'),
 Q(1,'','ما اسم الفاعل من الفعل «استخرجَ»؟',['مُستخرِج','مُستخرَج','مَخروج','استخراج'],'مضارعه «يستخرج»: نبدل الياء ميمًا مضمومة ونكسر ما قبل الآخر: مُستخرِج.','كسر ما قبل الآخر'),
@@ -566,7 +570,7 @@ r12:[TF(2,'«يتوقّع النص أن يزيد الذكاء الاصطناعي
  Q(2,'','ما معنى «العقد» في قوله «خلال العقد القادم»؟',['عشر سنوات','الاتفاق المكتوب','القلادة','العقدة في الحبل'],'كلمة متعدّدة المعاني، والسياق الزمني يحدّد معناها: عشر سنوات.','السياق يحدّد المعنى','ai')],
 l4:[TF(1,'«يُنصح بتجنّب القهوة بعد العصر.»',true,'وردت نصيحة صريحة بذلك.','@a4')]};
 SK.forEach(s=>{if(more[s.id])s.items.push(...more[s.id])});
-/* ===== exam structures per grade & term (MoE). src: 'م' = ministry file read, 'ن' = grade pattern (term file not supplied), 'ش' = derived for grades 6–8 from the 9–10 pattern ===== */
+/* ===== Grade 10 mock exams (per term, MoE structure) ===== */
 P.rain={t:'نص شعري تدريبي (من تأليف المنصة): مطر الصباح',poem:1,x:'يا مطرَ الصباحِ على نوافذِنا ... أيقظتَ في الحقولِ أغنيةَ الربيعْ\nتبسّمَ الترابُ حينَ لمستَهُ ... وغنّى النخيلُ لكَ اللحنَ البديعْ\nتُضحِكُ الأرضَ بعدَ طولِ بكائِها ... وتُقرّبُ البعيدَ فلا يضيعْ'};
 P.watan={t:'نص شعري تدريبي (من تأليف المنصة): وطني',poem:1,x:'إليكَ يا وطني نُهدي قصائدَنا ... وفي هواكَ نُذيبُ العمرَ والتعبا\nأنتَ الذي علّمتَنا أنّ العُلا عملٌ ... وأنّ مجدَكَ لا يُبنى بما وُهِبا\nبكَ اعتززنا، وفي رملِكَ الذهبيِّ ... زرعنا الحلمَ حتّى صارَ مُكتسَبا'};
 const POEMQ=['حدّد الفكرة الرئيسة للأبيات.','اشرح البيت الثاني شرحًا أدبيًّا وافيًا.','استنتج اثنين من المشاعر العاطفية في الأبيات.'];
@@ -575,6 +579,7 @@ T1:{poem:'samawal',paper:[...POEMQ,'استخرج من الأبيات صيغة م
 T2:{poem:'rain',paper:[...POEMQ,'استخرج من الأبيات طباقًا أو مقابلة، وبيّن أثره في المعنى.','اكتب جملة تستعمل فيها أداة استثناء، واضبط المستثنى بالشكل.','وظّف أسلوب اختصاص في جملة عن مدرستك، وبيّن غرضه.'],write:[['w3','اكتب مقالًا إقناعيًّا (200–250 كلمة): «الابتكار مسؤولية كلّ طالب».'],['w4','اكتب نصًّا قصصيًّا وصفيًّا (200–250 كلمة) عن يوم ماطر.']],lang:['n3','n4','b2']},
 T3:{poem:'watan',paper:[...POEMQ,'حدّد الغرض البلاغي من التقديم في «بكَ اعتززنا».','استخرج من البيت الأول ضميرًا متّصلًا، وحدّد نوعه ومحلّه الإعرابي.','استخرج من البيت الثالث ضمير رفع متّصلًا، وحدّد محلّه.'],write:[['w6','اكتب مقالًا (200–250 كلمة) عن شخصية وطنية تعتزّ بها.'],['w7','اكتب رسالة (150–200 كلمة) إلى كاتب قرأت له.']],lang:['n5','b3']}};
 const NARR=['r3','r4','r10','r11'],INFO=['r5','r9','r12','r8'];
+/* ===== exam structures per grade & term (MoE). src: 'م' ministry file, 'ن' grade pattern, 'ش' derived, 'و' online review ===== */
 const PZ=(n,lang)=>({poem:n,lang,elec:[['نص سردي خارجي',9],['نص معلوماتي خارجي',9]]});
 const EXS={
 6:{T1:{poem:9,lang:['المفعول فيه (ظرف الزمان والمكان)','أنواع الجملة: خبرية وطلبية وتعجبية','التشبيه','الطباق','خطّ الرقعة'],write:['نص تفسيري','نص سردي'],elec:[['نص سردي خارجي',12],['نص معلوماتي خارجي',12]],s:'و',y:'2026/27',n:'33 سؤالًا (2–4 درجات للسؤال)',u:'https://almanahj.com/ae/id=43235'},T2:{...PZ(4,['الأفعال الخمسة','التشبيه']),write:['رسالة','نص سردي'],s:'ش'},T3:{...PZ(4,['المفعول المطلق','البلاغة والتذوّق اللغوي']),write:['نص سردي','نص تفسيري'],elec:[['مقتطف روائي قصير (أحلام ليبل السعيدة)',8],['نص معلوماتي خارجي',8],['مقتطف روائي طويل',9]],s:'و',y:'2025/26',n:'الإلكتروني 25 سؤال اختيار من متعدّد على الرواية؛ الجزء الورقي غير مذكور في المصدر فأُبقي على النمط',u:'https://almanahj.com/ae/id=40376'}},
@@ -595,7 +600,7 @@ const EXS={
 const STR=[{id:'read',name:'القراءة',c:'#2f6fed'},{id:'write',name:'الكتابة',c:'#12a37f'},{id:'lang',name:'اللغة',c:'#f2a516'},{id:'speak',name:'التحدث',c:'#d6457a'},{id:'listen',name:'الاستماع',c:'#7b61ff'}];
 const store=(()=>{let ls=null;try{ls=window.localStorage;ls.setItem('_m','1');ls.removeItem('_m')}catch(e){ls=null}const mem={};
  return{get(k){try{const v=ls?ls.getItem(k):mem[k];return v?JSON.parse(v):null}catch(e){return null}},set(k,v){const s=JSON.stringify(v);if(ls){try{ls.setItem(k,s);return}catch(e){}}mem[k]=s},del(k){if(ls)try{ls.removeItem(k)}catch(e){}delete mem[k]}}})();
-const KEY='masar.ar.v2.g10',SUBK='masar.ar.v2.subs',ASGK='masar.ar.v2.assign';
+const GRADE=G.n,KEY='masar.ar.v2.g'+GRADE,SUBK='masar.ar.v2.subs',ASGK='masar.ar.v2.assign';
 const S=STR.map(s=>({...s}));
 const T=SK.map(k=>({...k,s:S.find(s=>s.id===k.s),st:'r',pts:0}));
 const byId=Object.fromEntries(T.map(t=>[t.id,t]));
@@ -603,7 +608,7 @@ const kids={};T.forEach(t=>t.pre.forEach(p=>(kids[p]=kids[p]||[]).push(t.id)));
 const anc=id=>{const o=new Set,st=[...byId[id].pre];while(st.length){const x=st.pop();if(!o.has(x)){o.add(x);st.push(...byId[x].pre)}}return o};
 const desc=id=>{const o=new Set,st=[...(kids[id]||[])];while(st.length){const x=st.pop();if(!o.has(x)){o.add(x);st.push(...(kids[x]||[]))}}return o};
 let U={placed:false,since:0,log:[]},cur='moe',role='s',term='all',sel=null,pct=false,tTab='ov';
-const M0=['r1','r3','r5','l1','n0','b0','p1','r2','n1'],L0=['w1','b1','r4','r6'];
+const M0=G.M0,L0=G.L0;
 function load(){const sv=store.get(KEY);T.forEach(t=>{t.st='r';t.pts=0});U={placed:false,since:0,log:[]};
  if(sv){U={placed:!!sv.placed,since:sv.since||0,log:sv.log||[]};T.forEach(t=>{if(sv.st&&sv.st[t.id])t.st=sv.st[t.id];if(sv.pts&&sv.pts[t.id])t.pts=sv.pts[t.id]})}}
 function save(){store.set(KEY,{placed:U.placed,since:U.since,log:U.log.slice(-400),st:Object.fromEntries(T.map(t=>[t.id,t.st])),pts:Object.fromEntries(T.filter(t=>t.pts).map(t=>[t.id,t.pts]))})}
@@ -641,12 +646,12 @@ function wheelSVG(rows,center,selId){let a=0;const tot=rows.reduce((x,r)=>x+r.n,
 function draw(){
  const rows=vis().map(s=>({s,...stats(s)})),st=stats();
  $('wheel').innerHTML=wheelSVG(rows,[pct?Math.round(100*(st.m+st.l)/st.n)+'%':(st.m+st.l)+'/'+st.n,'مهارة'],sel&&sel.id);
- $('grades').innerHTML=GRADES.map(g=>{const[a,b]=glabel(g);return`<button role="tab" aria-selected="${g===10}" class="${g===10?'on':''}" ${g===10?'':'disabled title="قيد الإعداد"'}>${a}<small>${b}</small></button>`}).join('');
+ $('grades').innerHTML=GRADES.map(g=>{const[a,b]=glabel(g),ok=READY.includes(g);return`<button role="tab" aria-selected="${g===GRADE}" class="${g===GRADE?'on':''}" ${g===GRADE?'':ok?`data-gogr="${g}"`:'disabled title="قيد الإعداد"'}>${a}<small>${b}</small></button>`}).join('');
  $('terms').innerHTML=[['all','العام كاملًا'],['T1',TN('T1')],['T2',TN('T2')],['T3',TN('T3')]].map(([k,l])=>`<button role="tab" aria-selected="${term===k}" data-term="${k}" class="${term===k?'on':''}">${l}</button>`).join('');
  $('legend').innerHTML=rows.map(r=>`<button data-id="${r.s.id}" class="${sel===r.s?'on':''}"><span class="dot" style="background:${r.s.c}"></span>${esc(r.s.name)}<small>${r.m+r.l}/${r.n}</small></button>`).join('');
  drawSide();
- const[a1,b1]=glabel(10);$('who').innerHTML=(role==='s'?'طالب':'المعلّم')+` · ${a1} · ${b1}<br>2026-27`;
- $('note').textContent='المحتوى مبنيّ على كتب وزارة التربية والتعليم للصف العاشر (الفصول الثلاثة 2025–2027): دروس القراءة والاستماع والتحدث والكتابة والنحو والبلاغة كما وردت في فهارس الكتب. النصوص القرائية من تأليف المنصة على موضوعات الكتب وأنواعها، أمّا الآيات والحديث والشعر القديم فمنقولة بنصّها. نمط الأسئلة والمحاكاة يتبع هياكل امتحانات الوزارة للصفين الحادي عشر والثاني عشر: جزء إلكتروني (60 درجة) على نصّ سردي ونصّ معلوماتي من خارج الكتاب بأسئلة اختيار من متعدّد وصحّ أو خطأ، وجزء ورقي (40 درجة) على نصّ شعري خارجي بأسئلة مقالية ومهارات لغوية، ثم كتابة باختيار أحد موضوعين.';
+ const[a1,b1]=glabel(GRADE);$('who').innerHTML=(role==='s'?'طالب':'المعلّم')+` · ${a1} · ${b1}<br>2026-27`;
+ $('note').textContent=G.note;
 }
 function topicRow(t,asg){const blocked=kcDue();
  return`<div class="topic ${asg?'asg':''}"><span class="dot" style="background:${t.s.c}"></span><div class="t"><div>${esc(t.n)}</div><small>${t.x?`<b class="xb x${t.x}">${{c:'أساسي في الامتحان',f:'متكرر في الامتحان'}[t.x]}</b>`:''}${esc(t.les)} · ${TN(t.t)}${t.pts?' · '+t.pts+'/5':''}</small></div><button class="go sm" data-go="${t.id}" ${blocked?'disabled title="أكمل فحص التقدّم أولًا"':''}>ابدأ</button></div>`}
@@ -664,7 +669,7 @@ function drawSide(){
  h+=`<h2 style="margin-top:${h?18:0}px">${sel?esc(sel.name):term==='all'?'العام كاملًا':TN(term)}</h2><div class="counts"><div><strong>${st.m}</strong>متقنة</div><div><strong>${st.l}</strong>متعلَّمة</div><div><strong>${st.n-st.m-st.l}</strong>متبقية</div></div>`;
  if(U.placed){h+=`<div class="sec">جاهزة للتعلّم · ${rd.length}</div><div class="list">`+(rd.length?(sel&&sel.id==='lang'?subGroups(rd):rd.map(t=>topicRow(t)).join('')):'<div class="topic"><div class="t"><small>لا مهارات جاهزة هنا الآن. أكمل متطلّباتها في فروع أخرى.</small></div></div>')+`</div>`;
   if(lk.length)h+=`<div class="sec">مقفلة · ${lk.length}</div><div class="list">`+lk.map(t=>`<div class="topic lock"><div class="t"><div>${esc(t.n)}</div><small>تحتاج أولًا: ${t.pre.filter(p=>byId[p].st==='r').map(p=>esc(byId[p].n)).join('، ')}</small></div></div>`).join('')+`</div>`;
-  h+=`<div class="banner blue" style="margin-top:16px"><p><strong>محاكاة الامتحان الوزاري.</strong> مطابقة لهيكل الوزارة للصف العاشر في كلّ فصل: جزء إلكتروني (نص سردي ونص معلوماتي ومهارة نحوية، 18 سؤالًا) وجزء ورقي (نص شعري بأسئلة مقالية ومهارات الفصل اللغوية، ثم كتابة باختيار أحد موضوعين).</p><div class="acts" style="margin:0">${['T1','T2','T3'].map(k=>`<button class="go sm" data-mock="${k}">محاكاة ${TN(k)}</button>`).join('')}</div></div>`;h+=`<p style="margin:16px 0 0;font-size:13px;color:var(--mute)">${U.placed&&!kcDue()&&T.some(t=>t.st==='l')?'<button class="linkb" id="kc">فحص تقدّم الآن</button> · ':''}<button class="linkb" id="reset">إعادة المنصة إلى البداية</button></p>`}
+  h+=`<div class="banner blue" style="margin-top:16px"><p><strong>محاكاة الامتحان الوزاري.</strong> مطابقة لهيكل الوزارة للصف ${G.name} في كلّ فصل: جزء إلكتروني (نص سردي ونص معلوماتي ومهارة نحوية، 18 سؤالًا) وجزء ورقي (نص شعري بأسئلة مقالية ومهارات الفصل اللغوية، ثم كتابة باختيار أحد موضوعين).</p><div class="acts" style="margin:0">${['T1','T2','T3'].map(k=>`<button class="go sm" data-mock="${k}">محاكاة ${TN(k)}</button>`).join('')}</div></div>`;h+=`<p style="margin:16px 0 0;font-size:13px;color:var(--mute)">${U.placed&&!kcDue()&&T.some(t=>t.st==='l')?'<button class="linkb" id="kc">فحص تقدّم الآن</button> · ':''}<button class="linkb" id="reset">إعادة المنصة إلى البداية</button></p>`}
  if(sel)h+=`<p style="margin:14px 0 0"><button class="ghost" id="all">عرض كل الفروع</button></p>`;
  $('side').innerHTML=h}
 
@@ -784,8 +789,8 @@ const SIMSUB=[{id:1,who:'sim',name:'مريم الكعبي',skill:'w3',prompt:'ا
 {id:2,who:'sim',name:'سلطان الفلاسي',skill:'r7',prompt:'اكتب فقرة تحليلية عن الصورة الشعرية في بيت البحتري.',text:'في البيت صورة جميلة للربيع، الشاعر يقول إنّ الربيع يضحك. هذا تشبيه للربيع بالإنسان. الصورة تجعلنا نحبّ الربيع.',self:[1,1,1,1],t:Date.now()-36e5*20,status:'pending'},
 {id:3,who:'sim',name:'لطيفة العامري',skill:'p4',prompt:'اكتب نصّ حديث بعنوان «بعد عشر سنوات من أنا؟»',text:'أُغمض عينيّ فأرى نفسي بعد عشر سنوات مهندسة طاقة متجدّدة، أقف أمام حقل من الألواح الشمسية في صحرائنا. لن يأتي هذا الحلم وحده؛ لذلك سأبدأ اليوم بثلاث خطوات: أن أتفوّق في الرياضيات والفيزياء، وأن أشارك في نادي الروبوت، وأن أقرأ كلّ شهر كتابًا عن الطاقة. قد أتعثّر، لكنّني تعلّمت أنّ الطريق يصنعه من يمشي فيه.',self:[1,1,1,1,0],t:Date.now()-36e5*30,status:'pending'}];
 function allSubs(){const local=subs();const simState=store.get('masar.ar.v2.simsubs')||{};return[...local,...SIMSUB.map(s=>({...s,...(simState[s.id]||{})}))]}
-let TSUB=ro=>'الصف العاشر · Year 11 · 2026-27 · '+ro.length+' طالبًا (صفّ تجريبي ببيانات محاكاة، والصفّ الأوّل هو تقدّمك الفعلي على هذا الجهاز)';
-let tSort='prog',tOpen=-1,exG=10;
+let TSUB=ro=>glabel(GRADE).join(' · ')+' · 2026-27 · '+ro.length+' طالبًا (صفّ تجريبي ببيانات محاكاة، والصفّ الأوّل هو تقدّمك الفعلي على هذا الجهاز)';
+let tSort='prog',tOpen=-1,exG=GRADE;
 function exsView(){const G=EXS[exG],SRC={'م':['من ملف الوزارة','g'],'ن':['على نمط الصف (لم يصل ملف هذا الفصل)','w'],'ش':['مشتقّ من نمط الصفين 9 و10','w'],'و':['من الإنترنت (مراجعات وفق الهيكل، غير رسمي)','']};
  return`<div class="card"><h2>هياكل الامتحان</h2><p class="sub">نمط موحّد في الصفوف 9–12: جزء ورقي (40 درجة) على نصّ شعري من خارج الكتاب بأسئلة مقالية ومهارات لغوية، ثم كتابة باختيار أحد موضوعين، وجزء إلكتروني (60 درجة) على نصّ سردي ونصّ معلوماتي من خارج الكتاب باختيار من متعدّد وصحّ أو خطأ. هياكل الصفوف 6–8 على النمط نفسه؛ ما وُجد منها على الإنترنت مُعلَّم بمصدره، والباقي مشتقّ إلى أن يصل ملف الوزارة.</p><div class="pills">${[6,7,8,9,10,11,12].map(g=>`<button data-exg="${g}" class="${g===exG?'on':''}">${glabel(g)[0]}</button>`).join('')}</div><div class="tgrid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">`+
  ['T1','T2','T3'].map(k=>{const x=G[k],[sl,sc]=SRC[x.s];return`<div class="kpi"><h3>${TN(k)} <span class="tag2 ${sc}">${sl}${x.y?' · '+x.y:''}</span></h3>`+
@@ -823,7 +828,7 @@ function grade(sid,status){const[who,id]=sid.split(':'),fb=($('fb'+id)||{}).valu
  else{const ss=store.get('masar.ar.v2.simsubs')||{};ss[id]={status,fb};store.set('masar.ar.v2.simsubs',ss)}drawTeach()}
 
 /* ===================== routing & events ===================== */
-function render(){if(role==='t'){show('teach');drawTeach()}else{show('home');draw()}const[a1,b1]=glabel(10);$('who').innerHTML=(role==='s'?'طالب':'المعلّم')+` · ${a1} · ${b1}<br>2026-27`}
+function render(){if(role==='t'){show('teach');drawTeach()}else{show('home');draw()}const[a1,b1]=glabel(GRADE);$('who').innerHTML=(role==='s'?'طالب':'المعلّم')+` · ${a1} · ${b1}<br>2026-27`}
 document.addEventListener('click',e=>{const g=s=>e.target.closest(s);let b;
  if(b=g('[data-opt]')){choose(+b.dataset.opt);return}
  if(b=g('[data-say]')){say(b.dataset.say);return}
@@ -898,7 +903,7 @@ let sb=null,ME=null,CLS=[],curCls=null,RO=[],RSUBS=[],ASG=[],guest=false,authV='
 try{if(window.supabase&&window.supabase.createClient)sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,storageKey:'masar.auth'}})}catch(e){sb=null}
 VIEWS.push('auth','classes');
 const cloudT=()=>!!(ME&&ME.role==='teacher'),cloudS=()=>!!(ME&&ME.role==='student');
-const ERR={username:'اسم المستخدم من 3 إلى 20 حرفًا إنجليزيًّا أو رقمًا (ويُسمح بالنقطة والشرطة السفلية).',username_taken:'اسم المستخدم مستخدَم، اختر اسمًا آخر.',email:'البريد الإلكتروني غير صحيح.',email_taken:'هذا البريد مسجّل من قبل؛ سجّل الدخول.',password:'كلمة المرور 6 أحرف على الأقل.',name:'اكتب الاسم الكامل.',class_code:'رمز الصف غير صحيح.',create_failed:'تعذّر إنشاء الحساب، حاول مرّة أخرى.',profile_failed:'تعذّر إنشاء الحساب، حاول مرّة أخرى.',net:'تعذّر الاتصال بالخادم. تحقّق من الإنترنت.'};
+const ERR={username:'اسم المستخدم من 3 إلى 20 حرفًا إنجليزيًّا أو رقمًا (ويُسمح بالنقطة والشرطة السفلية).',username_taken:'اسم المستخدم مستخدَم، اختر اسمًا آخر.',email:'البريد الإلكتروني غير صحيح.',email_taken:'هذا البريد مسجّل في مسار من قبل؛ سجّل الدخول.',email_exists_password:'هذا البريد له حساب سابق على خادمنا. اكتب كلمة مرور ذلك الحساب نفسها لربطه بمسار، أو استخدم بريدًا آخر.',password:'كلمة المرور 6 أحرف على الأقل.',name:'اكتب الاسم الكامل.',class_code:'رمز الصف غير صحيح.',create_failed:'تعذّر إنشاء الحساب، حاول مرّة أخرى.',profile_failed:'تعذّر إنشاء الحساب، حاول مرّة أخرى.',net:'تعذّر الاتصال بالخادم. تحقّق من الإنترنت.'};
 const val=id=>(($(id)||{}).value||'').trim();
 const fld=(id,l,t='text',x='')=>`<label class="fld"><span>${l}</span><input id="${id}" type="${t}" ${x}></label>`;
 
@@ -926,11 +931,11 @@ async function authSubmit(k){aErr='';const btn=document.querySelector('[data-af=
 function clearLocal(){[KEY,SUBK,ASGK,CK].forEach(k=>store.del(k))}
 async function afterLogin(fresh){const{data:{user}}=await sb.auth.getUser();if(!user){authV='login';drawAuth();return}
  const{data:p}=await sb.from('masar_profiles').select('*').eq('id',user.id).maybeSingle();
- if(!p){await sb.auth.signOut();aErr='هذا الحساب غير مسجّل في مسار.';authV='login';drawAuth();return}
+ if(!p){await sb.auth.signOut();aErr='هذا البريد غير مسجّل في مسار بعد. اختر «أنشئ حساب معلّم» واكتب البريد وكلمة المرور نفسيهما.';authV='login';drawAuth();return}
  ME=p;guest=false;
- if(p.role==='teacher'){role='t';await loadTeacher();render();return}
+ if(p.role==='teacher'){role='t';if(await loadTeacher()==='nav')return;render();return}
  role='s';clearLocal();await loadStudentClasses();
- if(CLS.length===1)await enterClass(CLS[0]);else{curCls=null;drawClasses()}}
+ const want=store.get('masar.ar.v2.enter');store.del('masar.ar.v2.enter');const pick=CLS.find(c=>c.id===want)||(CLS.length===1?CLS[0]:null);if(pick)await enterClass(pick);else{curCls=null;drawClasses()}}
 async function signOut(){clearTimeout(syncT);await flush();await sb.auth.signOut();ME=null;CLS=[];curCls=null;RO=[];RSUBS=[];ASG=[];clearLocal();role='s';authV='login';load();drawAuth()}
 
 /* ---------- student: my classes ---------- */
@@ -942,8 +947,8 @@ function drawClasses(msg){const e=aErr?`<p class="aerr" role="alert">${esc(aErr)
  <form data-af="join" class="joinf"><h2>الانضمام إلى صفّ آخر</h2>${fld('a_jcode','رمز الصف','text','placeholder="MSR-XXXXX" dir="ltr" autocomplete="off" required style="text-transform:uppercase;letter-spacing:2px"')}${e}<button class="go sm">انضمام</button></form>`;show('classes');hdr()}
 async function joinClass(){aErr='';const c=val('a_jcode').toUpperCase();const{error}=await sb.rpc('masar_join_class',{p_code:c});if(error){aErr=ERR.class_code;drawClasses();return}await loadStudentClasses();drawClasses('انضممت إلى الصف.')}
 async function enterClass(c){curCls=c;cur=c.curriculum||'moe';document.querySelectorAll('[data-cur]').forEach(x=>x.classList.toggle('on',x.dataset.cur===cur));
- if(c.grade!==10){drawClasses(`محتوى ${glabel(c.grade)[0]} قيد الإعداد، وسيظهر هنا فور اكتماله. يمكنك الدخول إلى صفّ آخر.`);curCls=null;return}
- const[{data:pr},{data:sv},{data:as}]=await Promise.all([sb.from('masar_progress').select('data').eq('student_id',ME.id).eq('grade',10).maybeSingle(),sb.from('masar_submissions').select('*').eq('student_id',ME.id).order('created_at',{ascending:false}).limit(60),sb.from('masar_assignments').select('skill_id,class_id').eq('class_id',c.id)]);
+ if(c.grade!==GRADE){if(READY.includes(c.grade)){store.set('masar.ar.v2.enter',c.id);goGrade(c.grade);return}drawClasses(`محتوى ${glabel(c.grade)[0]} قيد الإعداد، وسيظهر هنا فور اكتماله. يمكنك الدخول إلى صفّ آخر.`);curCls=null;return}
+ const[{data:pr},{data:sv},{data:as}]=await Promise.all([sb.from('masar_progress').select('data').eq('student_id',ME.id).eq('grade',GRADE).maybeSingle(),sb.from('masar_submissions').select('*').eq('student_id',ME.id).eq('grade',GRADE).order('created_at',{ascending:false}).limit(60),sb.from('masar_assignments').select('skill_id,class_id').eq('class_id',c.id)]);
  if(pr&&pr.data)store.set(KEY,pr.data);else store.del(KEY);
  store.set(SUBK,(sv||[]).map(r=>({...r.data,id:r.local_id,who:'me',status:r.status,fb:r.fb||'',seen:r.seen})));
  ASG=(as||[]).map(a=>a.skill_id);load();sel=null;render()}
@@ -952,8 +957,8 @@ async function enterClass(c){curCls=c;cur=c.curriculum||'moe';document.querySele
 let pendingSubs=null;
 function queueSync(){clearTimeout(syncT);syncT=setTimeout(flush,1200)}
 async function flush(){if(!cloudS()||!sb)return;const data=store.get(KEY);
- try{if(data)await sb.from('masar_progress').upsert({student_id:ME.id,grade:10,data,updated_at:new Date().toISOString()});
-  if(pendingSubs){const rows=pendingSubs.map(s=>{const{status,fb,seen,...d}=s;return{student_id:ME.id,local_id:s.id,grade:10,data:d,seen:seen!==false}});pendingSubs=null;
+ try{if(data)await sb.from('masar_progress').upsert({student_id:ME.id,grade:GRADE,data,updated_at:new Date().toISOString()});
+  if(pendingSubs){const rows=pendingSubs.map(s=>{const{status,fb,seen,...d}=s;return{student_id:ME.id,local_id:s.id,grade:GRADE,data:d,seen:seen!==false}});pendingSubs=null;
    if(rows.length)await sb.from('masar_submissions').upsert(rows,{onConflict:'student_id,local_id'})}}catch(e){}}
 const _save=save;save=function(){_save();if(cloudS())queueSync()};
 const _setSubs=setSubs;setSubs=v=>{_setSubs(v);if(cloudS()){pendingSubs=v;queueSync()}};
@@ -965,11 +970,11 @@ window.addEventListener('pagehide',()=>{if(cloudS())flush()});
 
 /* ---------- teacher: real classes ---------- */
 async function loadTeacher(){const{data}=await sb.from('masar_classes').select('*').eq('teacher_id',ME.id).order('created_at');CLS=data||[];
- const keep=store.get(CK);curCls=CLS.find(c=>c.id===keep)||CLS[0]||null;await loadClassData()}
+ const keep=store.get(CK);curCls=CLS.find(c=>c.id===keep)||CLS[0]||null;if(curCls&&curCls.grade!==GRADE&&READY.includes(curCls.grade)){store.set(CK,curCls.id);goGrade(curCls.grade);return 'nav'}await loadClassData()}
 async function loadClassData(){RO=[];RSUBS=[];ASG=[];if(!curCls)return;store.set(CK,curCls.id);cur=curCls.curriculum||'moe';
  const{data:en}=await sb.from('masar_enrollments').select('student_id,joined_at,masar_profiles(full_name,username)').eq('class_id',curCls.id);
  const ids=(en||[]).map(e=>e.student_id);
- const[{data:pr},{data:sv},{data:as}]=await Promise.all([ids.length?sb.from('masar_progress').select('student_id,data').eq('grade',10).in('student_id',ids):{data:[]},ids.length?sb.from('masar_submissions').select('*').in('student_id',ids).order('created_at',{ascending:false}).limit(300):{data:[]},sb.from('masar_assignments').select('skill_id').eq('class_id',curCls.id)]);
+ const[{data:pr},{data:sv},{data:as}]=await Promise.all([ids.length?sb.from('masar_progress').select('student_id,data').eq('grade',GRADE).in('student_id',ids):{data:[]},ids.length?sb.from('masar_submissions').select('*').eq('grade',GRADE).in('student_id',ids).order('created_at',{ascending:false}).limit(300):{data:[]},sb.from('masar_assignments').select('skill_id').eq('class_id',curCls.id)]);
  const pm=Object.fromEntries((pr||[]).map(p=>[p.student_id,p.data||{}]));ASG=(as||[]).map(a=>a.skill_id);
  RO=(en||[]).map(e=>{const d=pm[e.student_id]||{},log=d.log||[],st={},stuck={};T.forEach(t=>st[t.id]=(d.st&&d.st[t.id])||'r');log.filter(x=>x.k==='stuck').forEach(x=>stuck[x.id]=(stuck[x.id]||0)+1);
   const lt=log.length?log[log.length-1].t:0,ans=log.filter(x=>x.ok===true||x.ok===false),a=ans.slice(-20),b=ans.slice(-40,-20),r=x=>x.length?x.filter(y=>y.ok).length/x.length:0;
@@ -989,10 +994,10 @@ function classBar(){const c=curCls;
  ${c&&RO.length?`<details><summary>الطلاب المسجّلون (${RO.length})</summary><table class="tbl"><tbody>${RO.map(s=>`<tr><td>${esc(s.n)}</td><td dir="ltr" style="color:var(--mute)">${esc(s.un||'')}</td><td>${s.placed?'أنهى تقييم البداية':'لم يبدأ بعد'}</td><td><button class="ghost sm" data-drop="${s.sid}">إزالة من الصف</button></td></tr>`).join('')}</tbody></table></details>`:''}</div>`}
 const _drawTeach=drawTeach;drawTeach=function(){if(!cloudT()){_drawTeach();return}
  if(!curCls){$('teach').innerHTML=`<h1>لوحة المعلّم</h1>`+classBar();return}
- if(!RO.length){$('teach').innerHTML=`<h1>لوحة المعلّم</h1>`+classBar()+`<div class="card"><h2>لا يوجد طلاب بعد</h2><p>أعطِ طلابك رمز الصف <strong dir="ltr">${esc(curCls.code)}</strong>. يفتح الطالب المنصّة، ويختار «سجّل برمز الصف من معلّمك»، ثم ينشئ حسابه، فيظهر هنا مباشرة ويبدأ بتقييم البداية.</p>${curCls.grade!==10?`<p class="banner">محتوى ${glabel(curCls.grade)[0]} قيد الإعداد؛ الصف العاشر مكتمل الآن.</p>`:''}<p><button class="ghost sm" data-refresh="1">تحديث</button></p></div>`;return}
+ if(!RO.length){$('teach').innerHTML=`<h1>لوحة المعلّم</h1>`+classBar()+`<div class="card"><h2>لا يوجد طلاب بعد</h2><p>أعطِ طلابك رمز الصف <strong dir="ltr">${esc(curCls.code)}</strong>. يفتح الطالب المنصّة، ويختار «سجّل برمز الصف من معلّمك»، ثم ينشئ حسابه، فيظهر هنا مباشرة ويبدأ بتقييم البداية.</p>${curCls.grade!==GRADE?`<p class="banner">محتوى ${glabel(curCls.grade)[0]} قيد الإعداد؛ الصفوف الجاهزة الآن: ${READY.map(g=>glabel(g)[0]).join('، ')}.</p>`:''}<p><button class="ghost sm" data-refresh="1">تحديث</button></p></div>`;return}
  _drawTeach();const t=$('teach');t.insertAdjacentHTML('afterbegin',classBar()); const h1=t.querySelector('h1');if(h1)t.prepend(h1)};
 async function createClass(){aErr='';const n=val('a_cn');if(n.length<2)return;const{data,error}=await sb.rpc('masar_create_class',{p_name:n,p_grade:+$('a_cg').value,p_curriculum:$('a_cc').value});
- if(error){alertMsg('تعذّر إنشاء الصف.');return}newCls=false;CLS.push(data);curCls=data;await loadClassData();drawTeach()}
+ if(error){alertMsg('تعذّر إنشاء الصف.');return}newCls=false;CLS.push(data);curCls=data;if(data.grade!==GRADE&&READY.includes(data.grade)){store.set(CK,data.id);goGrade(data.grade);return}await loadClassData();drawTeach()}
 function alertMsg(m){const t=$('teach');if(t)t.insertAdjacentHTML('afterbegin',`<p class="aerr" role="alert">${esc(m)}</p>`)}
 
 /* ---------- header & routing ---------- */
@@ -1010,13 +1015,15 @@ document.addEventListener('click',async e=>{const g=s=>e.target.closest(s);let b
  if(g('[data-out]')){signOut();return}
  if(g('[data-myc]')){await flush();curCls=null;await loadStudentClasses();drawClasses();return}
  if(b=g('[data-enter]')){await enterClass(CLS[+b.dataset.enter]);return}
- if(b=g('[data-cls]')){curCls=CLS.find(c=>c.id===b.dataset.cls);newCls=false;tOpen=-1;await loadClassData();drawTeach();hdr();return}
+ if(b=g('[data-cls]')){curCls=CLS.find(c=>c.id===b.dataset.cls);newCls=false;tOpen=-1;if(curCls.grade!==GRADE&&READY.includes(curCls.grade)){store.set(CK,curCls.id);goGrade(curCls.grade);return}await loadClassData();drawTeach();hdr();return}
  if(g('[data-newcls]')){newCls=!newCls;drawTeach();return}
  if(g('[data-refresh]')){await loadClassData();drawTeach();return}
  if(b=g('[data-copy]')){try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='نُسخ'}catch(x){}return}
  if(b=g('[data-drop]')){const s=RO.find(x=>x.sid===b.dataset.drop);if(!s)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='تأكيد الإزالة؟';return}
   await sb.from('masar_enrollments').delete().eq('class_id',curCls.id).eq('student_id',s.sid);await loadClassData();drawTeach();return}
 });
+function goGrade(g){const u=g===10?'/':'/g'+g;if(location.protocol==='file:'){location.href=g===10?'index.html':'g'+g+'.html'}else location.href=u}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gogr]');if(b){e.preventDefault();if(cloudS()&&curCls)return;goGrade(+b.dataset.gogr)}});
 async function boot(){if(!sb){load();render();const n=$('note');if(n)n.insertAdjacentHTML('afterbegin','<strong>وضع التجربة المحلي:</strong> الحفظ على هذا الجهاز فقط. ');return}
  load();try{const{data:{session}}=await sb.auth.getSession();if(session){await afterLogin();return}}catch(e){}drawAuth()}
 document.addEventListener('click',e=>{if(ME&&e.target.closest('#demo,#reset')){e.stopImmediatePropagation();e.preventDefault()}},true);

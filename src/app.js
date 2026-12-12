@@ -2,7 +2,7 @@
 const STR=[{id:'read',name:'القراءة',c:'#2f6fed'},{id:'write',name:'الكتابة',c:'#12a37f'},{id:'lang',name:'اللغة',c:'#f2a516'},{id:'speak',name:'التحدث',c:'#d6457a'},{id:'listen',name:'الاستماع',c:'#7b61ff'}];
 const store=(()=>{let ls=null;try{ls=window.localStorage;ls.setItem('_m','1');ls.removeItem('_m')}catch(e){ls=null}const mem={};
  return{get(k){try{const v=ls?ls.getItem(k):mem[k];return v?JSON.parse(v):null}catch(e){return null}},set(k,v){const s=JSON.stringify(v);if(ls){try{ls.setItem(k,s);return}catch(e){}}mem[k]=s},del(k){if(ls)try{ls.removeItem(k)}catch(e){}delete mem[k]}}})();
-const KEY='masar.ar.v2.g10',SUBK='masar.ar.v2.subs',ASGK='masar.ar.v2.assign';
+const GRADE=G.n,KEY='masar.ar.v2.g'+GRADE,SUBK='masar.ar.v2.subs',ASGK='masar.ar.v2.assign';
 const S=STR.map(s=>({...s}));
 const T=SK.map(k=>({...k,s:S.find(s=>s.id===k.s),st:'r',pts:0}));
 const byId=Object.fromEntries(T.map(t=>[t.id,t]));
@@ -10,7 +10,7 @@ const kids={};T.forEach(t=>t.pre.forEach(p=>(kids[p]=kids[p]||[]).push(t.id)));
 const anc=id=>{const o=new Set,st=[...byId[id].pre];while(st.length){const x=st.pop();if(!o.has(x)){o.add(x);st.push(...byId[x].pre)}}return o};
 const desc=id=>{const o=new Set,st=[...(kids[id]||[])];while(st.length){const x=st.pop();if(!o.has(x)){o.add(x);st.push(...(kids[x]||[]))}}return o};
 let U={placed:false,since:0,log:[]},cur='moe',role='s',term='all',sel=null,pct=false,tTab='ov';
-const M0=['r1','r3','r5','l1','n0','b0','p1','r2','n1'],L0=['w1','b1','r4','r6'];
+const M0=G.M0,L0=G.L0;
 function load(){const sv=store.get(KEY);T.forEach(t=>{t.st='r';t.pts=0});U={placed:false,since:0,log:[]};
  if(sv){U={placed:!!sv.placed,since:sv.since||0,log:sv.log||[]};T.forEach(t=>{if(sv.st&&sv.st[t.id])t.st=sv.st[t.id];if(sv.pts&&sv.pts[t.id])t.pts=sv.pts[t.id]})}}
 function save(){store.set(KEY,{placed:U.placed,since:U.since,log:U.log.slice(-400),st:Object.fromEntries(T.map(t=>[t.id,t.st])),pts:Object.fromEntries(T.filter(t=>t.pts).map(t=>[t.id,t.pts]))})}
@@ -48,12 +48,12 @@ function wheelSVG(rows,center,selId){let a=0;const tot=rows.reduce((x,r)=>x+r.n,
 function draw(){
  const rows=vis().map(s=>({s,...stats(s)})),st=stats();
  $('wheel').innerHTML=wheelSVG(rows,[pct?Math.round(100*(st.m+st.l)/st.n)+'%':(st.m+st.l)+'/'+st.n,'مهارة'],sel&&sel.id);
- $('grades').innerHTML=GRADES.map(g=>{const[a,b]=glabel(g);return`<button role="tab" aria-selected="${g===10}" class="${g===10?'on':''}" ${g===10?'':'disabled title="قيد الإعداد"'}>${a}<small>${b}</small></button>`}).join('');
+ $('grades').innerHTML=GRADES.map(g=>{const[a,b]=glabel(g),ok=READY.includes(g);return`<button role="tab" aria-selected="${g===GRADE}" class="${g===GRADE?'on':''}" ${g===GRADE?'':ok?`data-gogr="${g}"`:'disabled title="قيد الإعداد"'}>${a}<small>${b}</small></button>`}).join('');
  $('terms').innerHTML=[['all','العام كاملًا'],['T1',TN('T1')],['T2',TN('T2')],['T3',TN('T3')]].map(([k,l])=>`<button role="tab" aria-selected="${term===k}" data-term="${k}" class="${term===k?'on':''}">${l}</button>`).join('');
  $('legend').innerHTML=rows.map(r=>`<button data-id="${r.s.id}" class="${sel===r.s?'on':''}"><span class="dot" style="background:${r.s.c}"></span>${esc(r.s.name)}<small>${r.m+r.l}/${r.n}</small></button>`).join('');
  drawSide();
- const[a1,b1]=glabel(10);$('who').innerHTML=(role==='s'?'طالب':'المعلّم')+` · ${a1} · ${b1}<br>2026-27`;
- $('note').textContent='المحتوى مبنيّ على كتب وزارة التربية والتعليم للصف العاشر (الفصول الثلاثة 2025–2027): دروس القراءة والاستماع والتحدث والكتابة والنحو والبلاغة كما وردت في فهارس الكتب. النصوص القرائية من تأليف المنصة على موضوعات الكتب وأنواعها، أمّا الآيات والحديث والشعر القديم فمنقولة بنصّها. نمط الأسئلة والمحاكاة يتبع هياكل امتحانات الوزارة للصفين الحادي عشر والثاني عشر: جزء إلكتروني (60 درجة) على نصّ سردي ونصّ معلوماتي من خارج الكتاب بأسئلة اختيار من متعدّد وصحّ أو خطأ، وجزء ورقي (40 درجة) على نصّ شعري خارجي بأسئلة مقالية ومهارات لغوية، ثم كتابة باختيار أحد موضوعين.';
+ const[a1,b1]=glabel(GRADE);$('who').innerHTML=(role==='s'?'طالب':'المعلّم')+` · ${a1} · ${b1}<br>2026-27`;
+ $('note').textContent=G.note;
 }
 function topicRow(t,asg){const blocked=kcDue();
  return`<div class="topic ${asg?'asg':''}"><span class="dot" style="background:${t.s.c}"></span><div class="t"><div>${esc(t.n)}</div><small>${t.x?`<b class="xb x${t.x}">${{c:'أساسي في الامتحان',f:'متكرر في الامتحان'}[t.x]}</b>`:''}${esc(t.les)} · ${TN(t.t)}${t.pts?' · '+t.pts+'/5':''}</small></div><button class="go sm" data-go="${t.id}" ${blocked?'disabled title="أكمل فحص التقدّم أولًا"':''}>ابدأ</button></div>`}
@@ -71,7 +71,7 @@ function drawSide(){
  h+=`<h2 style="margin-top:${h?18:0}px">${sel?esc(sel.name):term==='all'?'العام كاملًا':TN(term)}</h2><div class="counts"><div><strong>${st.m}</strong>متقنة</div><div><strong>${st.l}</strong>متعلَّمة</div><div><strong>${st.n-st.m-st.l}</strong>متبقية</div></div>`;
  if(U.placed){h+=`<div class="sec">جاهزة للتعلّم · ${rd.length}</div><div class="list">`+(rd.length?(sel&&sel.id==='lang'?subGroups(rd):rd.map(t=>topicRow(t)).join('')):'<div class="topic"><div class="t"><small>لا مهارات جاهزة هنا الآن. أكمل متطلّباتها في فروع أخرى.</small></div></div>')+`</div>`;
   if(lk.length)h+=`<div class="sec">مقفلة · ${lk.length}</div><div class="list">`+lk.map(t=>`<div class="topic lock"><div class="t"><div>${esc(t.n)}</div><small>تحتاج أولًا: ${t.pre.filter(p=>byId[p].st==='r').map(p=>esc(byId[p].n)).join('، ')}</small></div></div>`).join('')+`</div>`;
-  h+=`<div class="banner blue" style="margin-top:16px"><p><strong>محاكاة الامتحان الوزاري.</strong> مطابقة لهيكل الوزارة للصف العاشر في كلّ فصل: جزء إلكتروني (نص سردي ونص معلوماتي ومهارة نحوية، 18 سؤالًا) وجزء ورقي (نص شعري بأسئلة مقالية ومهارات الفصل اللغوية، ثم كتابة باختيار أحد موضوعين).</p><div class="acts" style="margin:0">${['T1','T2','T3'].map(k=>`<button class="go sm" data-mock="${k}">محاكاة ${TN(k)}</button>`).join('')}</div></div>`;h+=`<p style="margin:16px 0 0;font-size:13px;color:var(--mute)">${U.placed&&!kcDue()&&T.some(t=>t.st==='l')?'<button class="linkb" id="kc">فحص تقدّم الآن</button> · ':''}<button class="linkb" id="reset">إعادة المنصة إلى البداية</button></p>`}
+  h+=`<div class="banner blue" style="margin-top:16px"><p><strong>محاكاة الامتحان الوزاري.</strong> مطابقة لهيكل الوزارة للصف ${G.name} في كلّ فصل: جزء إلكتروني (نص سردي ونص معلوماتي ومهارة نحوية، 18 سؤالًا) وجزء ورقي (نص شعري بأسئلة مقالية ومهارات الفصل اللغوية، ثم كتابة باختيار أحد موضوعين).</p><div class="acts" style="margin:0">${['T1','T2','T3'].map(k=>`<button class="go sm" data-mock="${k}">محاكاة ${TN(k)}</button>`).join('')}</div></div>`;h+=`<p style="margin:16px 0 0;font-size:13px;color:var(--mute)">${U.placed&&!kcDue()&&T.some(t=>t.st==='l')?'<button class="linkb" id="kc">فحص تقدّم الآن</button> · ':''}<button class="linkb" id="reset">إعادة المنصة إلى البداية</button></p>`}
  if(sel)h+=`<p style="margin:14px 0 0"><button class="ghost" id="all">عرض كل الفروع</button></p>`;
  $('side').innerHTML=h}
 

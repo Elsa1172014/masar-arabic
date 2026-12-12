@@ -40,14 +40,24 @@ Deno.serve(async (req) => {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.endsWith('@' + STUDENT_DOMAIN)) return json({ error: 'email' }, 400);
   }
 
+  let uid = '', linked = false;
   const { data: created, error: e1 } = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { app: 'masar', role, full_name } });
   if (e1 || !created?.user) {
     const msg = String(e1?.message || '');
-    return json({ error: /already|registered|exists/i.test(msg) ? (role === 'student' ? 'username_taken' : 'email_taken') : 'create_failed' }, 409);
-  }
-  const uid = created.user.id;
+    if (!/already|registered|exists/i.test(msg)) return json({ error: 'create_failed' }, 500);
+    if (role === 'student') return json({ error: 'username_taken' }, 409);
+    // The auth project is shared with another app: an existing account can be linked to Masar
+    // once its owner proves it with that account's password.
+    const anon = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, { auth: { persistSession: false } });
+    const { data: si, error: e3 } = await anon.auth.signInWithPassword({ email, password });
+    if (e3 || !si?.user) return json({ error: 'email_exists_password' }, 409);
+    uid = si.user.id;
+    const { data: had } = await admin.from('masar_profiles').select('id').eq('id', uid).maybeSingle();
+    if (had) return json({ error: 'email_taken' }, 409);
+    linked = true;
+  } else uid = created.user.id;
   const { error: e2 } = await admin.from('masar_profiles').insert({ id: uid, role, full_name, username, school: b.school ? String(b.school).slice(0, 120) : null });
-  if (e2) { await admin.auth.admin.deleteUser(uid); return json({ error: 'profile_failed' }, 500); }
+  if (e2) { if (!linked) await admin.auth.admin.deleteUser(uid); return json({ error: 'profile_failed' }, 500); }
   if (classId) await admin.from('masar_enrollments').insert({ class_id: classId, student_id: uid });
   return json({ ok: true, email });
 });

@@ -6,7 +6,7 @@ let sb=null,ME=null,CLS=[],curCls=null,RO=[],RSUBS=[],ASG=[],guest=false,authV='
 try{if(window.supabase&&window.supabase.createClient)sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,storageKey:'masar.auth'}})}catch(e){sb=null}
 VIEWS.push('auth','classes');
 const cloudT=()=>!!(ME&&ME.role==='teacher'),cloudS=()=>!!(ME&&ME.role==='student');
-const ERR={username:'اسم المستخدم من 3 إلى 20 حرفًا إنجليزيًّا أو رقمًا (ويُسمح بالنقطة والشرطة السفلية).',username_taken:'اسم المستخدم مستخدَم، اختر اسمًا آخر.',email:'البريد الإلكتروني غير صحيح.',email_taken:'هذا البريد مسجّل من قبل؛ سجّل الدخول.',password:'كلمة المرور 6 أحرف على الأقل.',name:'اكتب الاسم الكامل.',class_code:'رمز الصف غير صحيح.',create_failed:'تعذّر إنشاء الحساب، حاول مرّة أخرى.',profile_failed:'تعذّر إنشاء الحساب، حاول مرّة أخرى.',net:'تعذّر الاتصال بالخادم. تحقّق من الإنترنت.'};
+const ERR={username:'اسم المستخدم من 3 إلى 20 حرفًا إنجليزيًّا أو رقمًا (ويُسمح بالنقطة والشرطة السفلية).',username_taken:'اسم المستخدم مستخدَم، اختر اسمًا آخر.',email:'البريد الإلكتروني غير صحيح.',email_taken:'هذا البريد مسجّل في مسار من قبل؛ سجّل الدخول.',email_exists_password:'هذا البريد له حساب سابق على خادمنا. اكتب كلمة مرور ذلك الحساب نفسها لربطه بمسار، أو استخدم بريدًا آخر.',password:'كلمة المرور 6 أحرف على الأقل.',name:'اكتب الاسم الكامل.',class_code:'رمز الصف غير صحيح.',create_failed:'تعذّر إنشاء الحساب، حاول مرّة أخرى.',profile_failed:'تعذّر إنشاء الحساب، حاول مرّة أخرى.',net:'تعذّر الاتصال بالخادم. تحقّق من الإنترنت.'};
 const val=id=>(($(id)||{}).value||'').trim();
 const fld=(id,l,t='text',x='')=>`<label class="fld"><span>${l}</span><input id="${id}" type="${t}" ${x}></label>`;
 
@@ -34,11 +34,11 @@ async function authSubmit(k){aErr='';const btn=document.querySelector('[data-af=
 function clearLocal(){[KEY,SUBK,ASGK,CK].forEach(k=>store.del(k))}
 async function afterLogin(fresh){const{data:{user}}=await sb.auth.getUser();if(!user){authV='login';drawAuth();return}
  const{data:p}=await sb.from('masar_profiles').select('*').eq('id',user.id).maybeSingle();
- if(!p){await sb.auth.signOut();aErr='هذا الحساب غير مسجّل في مسار.';authV='login';drawAuth();return}
+ if(!p){await sb.auth.signOut();aErr='هذا البريد غير مسجّل في مسار بعد. اختر «أنشئ حساب معلّم» واكتب البريد وكلمة المرور نفسيهما.';authV='login';drawAuth();return}
  ME=p;guest=false;
- if(p.role==='teacher'){role='t';await loadTeacher();render();return}
+ if(p.role==='teacher'){role='t';if(await loadTeacher()==='nav')return;render();return}
  role='s';clearLocal();await loadStudentClasses();
- if(CLS.length===1)await enterClass(CLS[0]);else{curCls=null;drawClasses()}}
+ const want=store.get('masar.ar.v2.enter');store.del('masar.ar.v2.enter');const pick=CLS.find(c=>c.id===want)||(CLS.length===1?CLS[0]:null);if(pick)await enterClass(pick);else{curCls=null;drawClasses()}}
 async function signOut(){clearTimeout(syncT);await flush();await sb.auth.signOut();ME=null;CLS=[];curCls=null;RO=[];RSUBS=[];ASG=[];clearLocal();role='s';authV='login';load();drawAuth()}
 
 /* ---------- student: my classes ---------- */
@@ -50,8 +50,8 @@ function drawClasses(msg){const e=aErr?`<p class="aerr" role="alert">${esc(aErr)
  <form data-af="join" class="joinf"><h2>الانضمام إلى صفّ آخر</h2>${fld('a_jcode','رمز الصف','text','placeholder="MSR-XXXXX" dir="ltr" autocomplete="off" required style="text-transform:uppercase;letter-spacing:2px"')}${e}<button class="go sm">انضمام</button></form>`;show('classes');hdr()}
 async function joinClass(){aErr='';const c=val('a_jcode').toUpperCase();const{error}=await sb.rpc('masar_join_class',{p_code:c});if(error){aErr=ERR.class_code;drawClasses();return}await loadStudentClasses();drawClasses('انضممت إلى الصف.')}
 async function enterClass(c){curCls=c;cur=c.curriculum||'moe';document.querySelectorAll('[data-cur]').forEach(x=>x.classList.toggle('on',x.dataset.cur===cur));
- if(c.grade!==10){drawClasses(`محتوى ${glabel(c.grade)[0]} قيد الإعداد، وسيظهر هنا فور اكتماله. يمكنك الدخول إلى صفّ آخر.`);curCls=null;return}
- const[{data:pr},{data:sv},{data:as}]=await Promise.all([sb.from('masar_progress').select('data').eq('student_id',ME.id).eq('grade',10).maybeSingle(),sb.from('masar_submissions').select('*').eq('student_id',ME.id).order('created_at',{ascending:false}).limit(60),sb.from('masar_assignments').select('skill_id,class_id').eq('class_id',c.id)]);
+ if(c.grade!==GRADE){if(READY.includes(c.grade)){store.set('masar.ar.v2.enter',c.id);goGrade(c.grade);return}drawClasses(`محتوى ${glabel(c.grade)[0]} قيد الإعداد، وسيظهر هنا فور اكتماله. يمكنك الدخول إلى صفّ آخر.`);curCls=null;return}
+ const[{data:pr},{data:sv},{data:as}]=await Promise.all([sb.from('masar_progress').select('data').eq('student_id',ME.id).eq('grade',GRADE).maybeSingle(),sb.from('masar_submissions').select('*').eq('student_id',ME.id).eq('grade',GRADE).order('created_at',{ascending:false}).limit(60),sb.from('masar_assignments').select('skill_id,class_id').eq('class_id',c.id)]);
  if(pr&&pr.data)store.set(KEY,pr.data);else store.del(KEY);
  store.set(SUBK,(sv||[]).map(r=>({...r.data,id:r.local_id,who:'me',status:r.status,fb:r.fb||'',seen:r.seen})));
  ASG=(as||[]).map(a=>a.skill_id);load();sel=null;render()}
@@ -60,8 +60,8 @@ async function enterClass(c){curCls=c;cur=c.curriculum||'moe';document.querySele
 let pendingSubs=null;
 function queueSync(){clearTimeout(syncT);syncT=setTimeout(flush,1200)}
 async function flush(){if(!cloudS()||!sb)return;const data=store.get(KEY);
- try{if(data)await sb.from('masar_progress').upsert({student_id:ME.id,grade:10,data,updated_at:new Date().toISOString()});
-  if(pendingSubs){const rows=pendingSubs.map(s=>{const{status,fb,seen,...d}=s;return{student_id:ME.id,local_id:s.id,grade:10,data:d,seen:seen!==false}});pendingSubs=null;
+ try{if(data)await sb.from('masar_progress').upsert({student_id:ME.id,grade:GRADE,data,updated_at:new Date().toISOString()});
+  if(pendingSubs){const rows=pendingSubs.map(s=>{const{status,fb,seen,...d}=s;return{student_id:ME.id,local_id:s.id,grade:GRADE,data:d,seen:seen!==false}});pendingSubs=null;
    if(rows.length)await sb.from('masar_submissions').upsert(rows,{onConflict:'student_id,local_id'})}}catch(e){}}
 const _save=save;save=function(){_save();if(cloudS())queueSync()};
 const _setSubs=setSubs;setSubs=v=>{_setSubs(v);if(cloudS()){pendingSubs=v;queueSync()}};
@@ -73,11 +73,11 @@ window.addEventListener('pagehide',()=>{if(cloudS())flush()});
 
 /* ---------- teacher: real classes ---------- */
 async function loadTeacher(){const{data}=await sb.from('masar_classes').select('*').eq('teacher_id',ME.id).order('created_at');CLS=data||[];
- const keep=store.get(CK);curCls=CLS.find(c=>c.id===keep)||CLS[0]||null;await loadClassData()}
+ const keep=store.get(CK);curCls=CLS.find(c=>c.id===keep)||CLS[0]||null;if(curCls&&curCls.grade!==GRADE&&READY.includes(curCls.grade)){store.set(CK,curCls.id);goGrade(curCls.grade);return 'nav'}await loadClassData()}
 async function loadClassData(){RO=[];RSUBS=[];ASG=[];if(!curCls)return;store.set(CK,curCls.id);cur=curCls.curriculum||'moe';
  const{data:en}=await sb.from('masar_enrollments').select('student_id,joined_at,masar_profiles(full_name,username)').eq('class_id',curCls.id);
  const ids=(en||[]).map(e=>e.student_id);
- const[{data:pr},{data:sv},{data:as}]=await Promise.all([ids.length?sb.from('masar_progress').select('student_id,data').eq('grade',10).in('student_id',ids):{data:[]},ids.length?sb.from('masar_submissions').select('*').in('student_id',ids).order('created_at',{ascending:false}).limit(300):{data:[]},sb.from('masar_assignments').select('skill_id').eq('class_id',curCls.id)]);
+ const[{data:pr},{data:sv},{data:as}]=await Promise.all([ids.length?sb.from('masar_progress').select('student_id,data').eq('grade',GRADE).in('student_id',ids):{data:[]},ids.length?sb.from('masar_submissions').select('*').eq('grade',GRADE).in('student_id',ids).order('created_at',{ascending:false}).limit(300):{data:[]},sb.from('masar_assignments').select('skill_id').eq('class_id',curCls.id)]);
  const pm=Object.fromEntries((pr||[]).map(p=>[p.student_id,p.data||{}]));ASG=(as||[]).map(a=>a.skill_id);
  RO=(en||[]).map(e=>{const d=pm[e.student_id]||{},log=d.log||[],st={},stuck={};T.forEach(t=>st[t.id]=(d.st&&d.st[t.id])||'r');log.filter(x=>x.k==='stuck').forEach(x=>stuck[x.id]=(stuck[x.id]||0)+1);
   const lt=log.length?log[log.length-1].t:0,ans=log.filter(x=>x.ok===true||x.ok===false),a=ans.slice(-20),b=ans.slice(-40,-20),r=x=>x.length?x.filter(y=>y.ok).length/x.length:0;
@@ -97,10 +97,10 @@ function classBar(){const c=curCls;
  ${c&&RO.length?`<details><summary>الطلاب المسجّلون (${RO.length})</summary><table class="tbl"><tbody>${RO.map(s=>`<tr><td>${esc(s.n)}</td><td dir="ltr" style="color:var(--mute)">${esc(s.un||'')}</td><td>${s.placed?'أنهى تقييم البداية':'لم يبدأ بعد'}</td><td><button class="ghost sm" data-drop="${s.sid}">إزالة من الصف</button></td></tr>`).join('')}</tbody></table></details>`:''}</div>`}
 const _drawTeach=drawTeach;drawTeach=function(){if(!cloudT()){_drawTeach();return}
  if(!curCls){$('teach').innerHTML=`<h1>لوحة المعلّم</h1>`+classBar();return}
- if(!RO.length){$('teach').innerHTML=`<h1>لوحة المعلّم</h1>`+classBar()+`<div class="card"><h2>لا يوجد طلاب بعد</h2><p>أعطِ طلابك رمز الصف <strong dir="ltr">${esc(curCls.code)}</strong>. يفتح الطالب المنصّة، ويختار «سجّل برمز الصف من معلّمك»، ثم ينشئ حسابه، فيظهر هنا مباشرة ويبدأ بتقييم البداية.</p>${curCls.grade!==10?`<p class="banner">محتوى ${glabel(curCls.grade)[0]} قيد الإعداد؛ الصف العاشر مكتمل الآن.</p>`:''}<p><button class="ghost sm" data-refresh="1">تحديث</button></p></div>`;return}
+ if(!RO.length){$('teach').innerHTML=`<h1>لوحة المعلّم</h1>`+classBar()+`<div class="card"><h2>لا يوجد طلاب بعد</h2><p>أعطِ طلابك رمز الصف <strong dir="ltr">${esc(curCls.code)}</strong>. يفتح الطالب المنصّة، ويختار «سجّل برمز الصف من معلّمك»، ثم ينشئ حسابه، فيظهر هنا مباشرة ويبدأ بتقييم البداية.</p>${curCls.grade!==GRADE?`<p class="banner">محتوى ${glabel(curCls.grade)[0]} قيد الإعداد؛ الصفوف الجاهزة الآن: ${READY.map(g=>glabel(g)[0]).join('، ')}.</p>`:''}<p><button class="ghost sm" data-refresh="1">تحديث</button></p></div>`;return}
  _drawTeach();const t=$('teach');t.insertAdjacentHTML('afterbegin',classBar()); const h1=t.querySelector('h1');if(h1)t.prepend(h1)};
 async function createClass(){aErr='';const n=val('a_cn');if(n.length<2)return;const{data,error}=await sb.rpc('masar_create_class',{p_name:n,p_grade:+$('a_cg').value,p_curriculum:$('a_cc').value});
- if(error){alertMsg('تعذّر إنشاء الصف.');return}newCls=false;CLS.push(data);curCls=data;await loadClassData();drawTeach()}
+ if(error){alertMsg('تعذّر إنشاء الصف.');return}newCls=false;CLS.push(data);curCls=data;if(data.grade!==GRADE&&READY.includes(data.grade)){store.set(CK,data.id);goGrade(data.grade);return}await loadClassData();drawTeach()}
 function alertMsg(m){const t=$('teach');if(t)t.insertAdjacentHTML('afterbegin',`<p class="aerr" role="alert">${esc(m)}</p>`)}
 
 /* ---------- header & routing ---------- */
@@ -118,13 +118,15 @@ document.addEventListener('click',async e=>{const g=s=>e.target.closest(s);let b
  if(g('[data-out]')){signOut();return}
  if(g('[data-myc]')){await flush();curCls=null;await loadStudentClasses();drawClasses();return}
  if(b=g('[data-enter]')){await enterClass(CLS[+b.dataset.enter]);return}
- if(b=g('[data-cls]')){curCls=CLS.find(c=>c.id===b.dataset.cls);newCls=false;tOpen=-1;await loadClassData();drawTeach();hdr();return}
+ if(b=g('[data-cls]')){curCls=CLS.find(c=>c.id===b.dataset.cls);newCls=false;tOpen=-1;if(curCls.grade!==GRADE&&READY.includes(curCls.grade)){store.set(CK,curCls.id);goGrade(curCls.grade);return}await loadClassData();drawTeach();hdr();return}
  if(g('[data-newcls]')){newCls=!newCls;drawTeach();return}
  if(g('[data-refresh]')){await loadClassData();drawTeach();return}
  if(b=g('[data-copy]')){try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='نُسخ'}catch(x){}return}
  if(b=g('[data-drop]')){const s=RO.find(x=>x.sid===b.dataset.drop);if(!s)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='تأكيد الإزالة؟';return}
   await sb.from('masar_enrollments').delete().eq('class_id',curCls.id).eq('student_id',s.sid);await loadClassData();drawTeach();return}
 });
+function goGrade(g){const u=g===10?'/':'/g'+g;if(location.protocol==='file:'){location.href=g===10?'index.html':'g'+g+'.html'}else location.href=u}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gogr]');if(b){e.preventDefault();if(cloudS()&&curCls)return;goGrade(+b.dataset.gogr)}});
 async function boot(){if(!sb){load();render();const n=$('note');if(n)n.insertAdjacentHTML('afterbegin','<strong>وضع التجربة المحلي:</strong> الحفظ على هذا الجهاز فقط. ');return}
  load();try{const{data:{session}}=await sb.auth.getSession();if(session){await afterLogin();return}}catch(e){}drawAuth()}
 document.addEventListener('click',e=>{if(ME&&e.target.closest('#demo,#reset')){e.stopImmediatePropagation();e.preventDefault()}},true);
