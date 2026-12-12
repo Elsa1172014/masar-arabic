@@ -18,4 +18,4 @@ click('[data-go="r13"]');ok(/كتاب الطالب ص 44/.test(d.getElementById(
 click('#startL');ok(/نمط (الكتاب|الامتحان)/.test(d.querySelector('#learn .lhead').textContent),'question shows source tag');
 ok(/المستوى الأوّل/.test(d.querySelector('#learn .lhead').textContent),'starts at level 1');
 console.log('errors',errs);if(errs.length)process.exit(1);
-click('[data-back]');ok(!d.querySelector('#wheel .sl[data-id="listen"]')&&!d.querySelector('#legend [data-id="listen"]'),'listening hidden until the voice key is added');
+click('[data-back]');ok(d.querySelector('#legend [data-id="listen"]'),'listening strand shown');

@@ -5,7 +5,7 @@ const store=(()=>{let ls=null;try{ls=window.localStorage;ls.setItem('_m','1');ls
 const GRADE=G.n,KEY='masar.ar.v2.g'+GRADE,SUBK='masar.ar.v2.subs',ASGK='masar.ar.v2.assign';
 const S=STR.map(s=>({...s}));
 /* listening is paused until the voice key is added: set LISTEN_ON=true to restore it */
-const LISTEN_ON=false,SKV=SK.filter(k=>LISTEN_ON||k.s!=='listen'),SKIDS=new Set(SKV.map(k=>k.id));
+const LISTEN_ON=true,SKV=SK.filter(k=>LISTEN_ON||k.s!=='listen'),SKIDS=new Set(SKV.map(k=>k.id));
 const T=SKV.map(k=>({...k,pre:k.pre.filter(p=>SKIDS.has(p)),s:S.find(s=>s.id===k.s),st:'r',pts:0}));
 const byId=Object.fromEntries(T.map(t=>[t.id,t]));
 const kids={};T.forEach(t=>t.pre.forEach(p=>(kids[p]=kids[p]||[]).push(t.id)));
