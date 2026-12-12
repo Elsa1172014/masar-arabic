@@ -31,7 +31,7 @@ h3{font-size:17px;margin:0 0 8px}
 .wheel{width:100%;max-width:520px;display:block;margin:0 auto}
 .wheel .sl{cursor:pointer}.wheel .sl:focus{outline:none}.wheel .sl:focus-visible path.base{stroke:var(--ink);stroke-width:3}
 .wheel g.sl{transition:transform .25s}
-.wwrap{position:relative}.wheel .lw{cursor:pointer}.wheel .lw:hover path.base,.wheel .lw:focus-visible path.base{fill-opacity:.45;stroke:var(--ink);stroke-width:1.5}.wheel .lw:focus{outline:none}
+.wwrap{position:relative}.wheel .slabel{opacity:0;transition:opacity .15s}.wheel .sl:hover .slabel,.wheel .sl:focus-visible .slabel{opacity:1}.wheel .lw{cursor:pointer}.wheel .lw:hover path.base,.wheel .lw:focus-visible path.base{fill-opacity:.45;stroke:var(--ink);stroke-width:1.5}.wheel .lw:focus{outline:none}
 .wles:not(:empty){margin-top:16px;border-top:1px solid var(--line);padding-top:14px}.wles .list{display:grid;gap:8px}.whd{display:flex;align-items:center;gap:8px;font-size:16px}
 .lnum{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:7px;color:#fff;font-size:12px;font-weight:700;padding:0 4px}.wpop{position:absolute;z-index:6;width:300px;max-width:92%;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(10,20,40,.22);padding:12px 14px}
 .wpop h4{margin:0 0 2px;font-size:16px;display:flex;align-items:center;gap:8px}.wpop h4 span:not(.dot){color:var(--mute);font-weight:500}.wpop .pc{margin:0 0 8px;font-size:13px;color:var(--mute)}.wpop .pc b{color:var(--ink)}
@@ -193,7 +193,7 @@ body.cloud #demo,body.cloud #reset{display:none}
 <main>
 <section id="home">
 <h1>عجلة إتقانك</h1>
-<p class="sub">كل شريحة فرعٌ من فروع اللغة العربية، وشريحة اللغة مقسومة إلى النحو والصرف والبلاغة. مرّر المؤشّر على شريحة لترى ملخّصها ودروسها الجاهزة، واضغطها لعرض كلّ دروس الكتاب في هذا الفرع.</p>
+<p class="sub">كل شريحة فرعٌ من فروع اللغة العربية، وشريحة اللغة مقسومة إلى النحو والصرف والبلاغة. مرّر المؤشّر على شريحة ليظهر اسم فرعها، واضغطها لتنقسم إلى شرائح بأسماء دروس الكتاب، ثم اضغط الدرس لتبدأ.</p>
 <div class="grades" id="grades" role="tablist" aria-label="الصف"></div>
 <div class="pills" id="terms" role="tablist" aria-label="الفصل"></div>
 <div class="grid">
@@ -684,15 +684,18 @@ const C=210,R=190,R0=62;
 const pt=(a,r)=>[C-r*Math.sin(a),C-r*Math.cos(a)];
 const arc=(a0,a1,r0,r1)=>{const[x0,y0]=pt(a0,r1),[x1,y1]=pt(a1,r1),[x2,y2]=pt(a1,r0),[x3,y3]=pt(a0,r0),L=a1-a0>Math.PI?1:0;return`M${x0} ${y0}A${r1} ${r1} 0 ${L} 0 ${x1} ${y1}L${x2} ${y2}A${r0} ${r0} 0 ${L} 1 ${x3} ${y3}Z`};
 const rad=f=>Math.sqrt(R0*R0+f*(R*R-R0*R0));
+const short=t=>{let x=t.les.replace(/^[^:]*:\s*/,'').replace(/\s*\(.*?\)\s*/g,' ').replace(/\s+-\s+.*$/,'').trim();return x.length>20?x.slice(0,19)+'…':x};
+const radText=(a,r0,r1,txt,fs,extra)=>{const rm=(r0+r1)/2,[x,y]=pt(a,rm);let deg=Math.atan2(-Math.cos(a),-Math.sin(a))*180/Math.PI;if(deg>90)deg-=180;else if(deg<-90)deg+=180;
+ return`<text x="${x}" y="${y}" transform="rotate(${deg.toFixed(1)} ${x} ${y})" text-anchor="middle" dominant-baseline="central" font-size="${fs}" pointer-events="none" ${extra||''}>${esc(txt)}</text>`};
 function wheelSVG(rows,center,selId){let a=0;const tot=rows.reduce((x,r)=>x+r.n,0),gap=0.012;let h='';
  const seg=(sv,sub,n,m,l,a0,a1)=>{const mid=(a0+a1)/2,on=selId===sv.id&&(!selSub||!sub||selSub===sub),off=on?10:0,dx=-off*Math.sin(mid),dy=-off*Math.cos(mid),fm=m/n,fl=(m+l)/n,dim=selId&&!on,nm=sv.name+(sub?' · '+sub:'');
   return`<g class="sl" tabindex="0" role="button" aria-label="${esc(nm)}: ${m} متقنة، ${l} متعلَّمة من ${n}" data-id="${sv.id}"${sub?` data-sub="${esc(sub)}"`:''} transform="translate(${dx} ${dy})"><path class="base" d="${arc(a0,a1,R0,R)}" fill="${sv.c}" fill-opacity="${dim?.07:.14}"/>`+
-  (fl>fm?`<path d="${arc(a0,a1,rad(fm),rad(fl))}" fill="${sv.c}" fill-opacity="${dim?.2:.45}"/>`:'')+(fm>0?`<path d="${arc(a0,a1,R0,rad(fm))}" fill="${sv.c}" fill-opacity="${dim?.35:1}"/>`:'')+`</g>`};
+  (fl>fm?`<path d="${arc(a0,a1,rad(fm),rad(fl))}" fill="${sv.c}" fill-opacity="${dim?.2:.45}"/>`:'')+(fm>0?`<path d="${arc(a0,a1,R0,rad(fm))}" fill="${sv.c}" fill-opacity="${dim?.35:1}"/>`:'')+(()=>{const[x,y]=pt(mid,(R0+R)/2+8),nm2=sub||sv.name;return`<g class="slabel" pointer-events="none"><rect x="${x-nm2.length*5.2-10}" y="${y-15}" width="${nm2.length*10.4+20}" height="30" rx="15" fill="var(--panel)" stroke="${sv.c}" stroke-width="2"/><text x="${x}" y="${y+1}" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="700" fill="var(--ink)">${esc(nm2)}</text></g>`})()+`</g>`};
  rows.forEach(r=>{const span=2*Math.PI*r.n/tot,a0=a+gap,a1=a+span-gap,subs=[...new Set(VT().filter(t=>t.s===r.s&&t.sub).map(t=>t.sub))];
   const selHere=selId===r.s.id;
   if(selHere){const ts=VT().filter(t=>t.s===r.s),lw=(a1-a0)/ts.length,mid=(a0+a1)/2,dx=-10*Math.sin(mid),dy=-10*Math.cos(mid);h+=`<g transform="translate(${dx} ${dy})">`;
    ts.forEach((t,k)=>{const b0=a0+k*lw+(k?.004:0),b1=a0+(k+1)*lw-(k<ts.length-1?.004:0),dimL=selSub&&t.sub!==selSub,op=dimL?.35:1,fr=t.st==='m'?1:t.st==='l'?.55:0,[nx,ny]=pt((b0+b1)/2,R-14);
-    h+=`<g class="lw" tabindex="0" role="button" data-go="${t.id}" data-n="${k+1}" aria-label="درس ${k+1}: ${esc(t.les)}" opacity="${op}"><path class="base" d="${arc(b0,b1,R0,R)}" fill="${r.s.c}" fill-opacity="${ready(t)||!U.placed?.2:.1}"/>`+(fr?`<path d="${arc(b0,b1,R0,rad(fr))}" fill="${r.s.c}" fill-opacity="${t.st==='m'?1:.5}"/>`:'')+(lw*R>16?`<text x="${nx}" y="${ny+4}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)" pointer-events="none">${k+1}</text>`:'')+`</g>`});h+='</g>'}
+    h+=`<g class="lw" tabindex="0" role="button" data-start="${t.id}" data-n="${k+1}" aria-label="درس ${k+1}: ${esc(t.les)}" opacity="${op}"><path class="base" d="${arc(b0,b1,R0,R)}" fill="${r.s.c}" fill-opacity="${ready(t)||!U.placed?.2:.1}"/>`+(fr?`<path d="${arc(b0,b1,R0,rad(fr))}" fill="${r.s.c}" fill-opacity="${t.st==='m'?1:.5}"/>`:'')+(lw*(R0+R)/2>9?radText((b0+b1)/2,R0+4,R-4,short(t),Math.max(8,Math.min(12,lw*(R0+R)/2*.62)),`font-weight="700" fill="var(--ink)"`):'')+`<title>${esc(t.les)}</title></g>`});h+='</g>'}
   else if(subs.length>1){let b=a0;subs.forEach((sb,k)=>{const st=stats(r.s,sb),sp=(a1-a0)*st.n/r.n;h+=seg(r.s,sb,st.n,st.m,st.l,b+(k?gap/3:0),b+sp-(k<subs.length-1?gap/3:0));b+=sp})}
   else h+=seg(r.s,'',r.n,r.m,r.l,a0,a1);a+=span});
  return h+`<g class="ctr" id="ctr" tabindex="0" role="button" aria-label="تبديل بين العدد والنسبة"><circle cx="${C}" cy="${C}" r="${R0-6}" fill="var(--panel)" stroke="var(--line)"/><text x="${C}" y="${C+6}" text-anchor="middle" font-size="24" font-weight="700" fill="var(--ink)" direction="ltr">${center[0]}</text><text x="${C}" y="${C+28}" text-anchor="middle" font-size="${center[1].length>6?13:15}" font-weight="${selId?700:400}" fill="${selId?'var(--ink)':'var(--mute)'}">${esc(center[1])}</text></g>`}
@@ -730,9 +733,9 @@ const hidePop=()=>{const P=$('wpop');if(P)P.hidden=true};
 function showLesPop(g){const t=byId[g.dataset.go],c=cnt(t),P=$('wpop'),host=$('wwrap').getBoundingClientRect(),b=g.getBoundingClientRect();
  P.innerHTML=`<h4><b class="lnum" style="background:${t.s.c}">${g.dataset.n}</b>${esc(t.les.replace(/^[^:]*:\s*/,''))}</h4><p class="pc">${esc(t.n)} · ${TN(t.t)}${t.intro.pg?' · ص '+t.intro.pg:''}</p><p class="pc">${{m:'متقَن ✓',l:'متعلَّم ●',r:ready(t)?'جاهز للتعلّم ○':'يُنصح بتمهيد قبله'}[t.st]}</p><div class="mix"><span class="mk">نمط الكتاب ${c.k}</span><span class="mh">نمط الامتحان ${c.h}</span><span class="me">مقالي ${c.e}</span></div><div class="acts" style="margin:10px 0 0"><button class="go sm" data-go="${t.id}" ${kcDue()?'disabled':''}>${t.st==='r'?'ابدأ الدرس':'راجع الدرس'}</button></div>`;
  P.hidden=false;const pw=P.offsetWidth,ph=P.offsetHeight,cx=b.left+b.width/2-host.left,cy=b.top+b.height/2-host.top;P.style.left=Math.min(Math.max(cx-pw/2,4),host.width-pw-4)+'px';P.style.top=Math.max(cy<host.height/2?b.bottom-host.top+4:b.top-host.top-ph-4,-20)+'px'}
-document.addEventListener('mouseover',e=>{const lg=e.target.closest&&e.target.closest('#wheel .lw');if(lg){clearTimeout(popT);showLesPop(lg);return}const g=e.target.closest&&e.target.closest('#wheel .sl');if(g){clearTimeout(popT);showPop(g);return}
+if(0)document.addEventListener('mouseover',e=>{const lg=e.target.closest&&e.target.closest('#wheel .lw');if(lg){clearTimeout(popT);showLesPop(lg);return}const g=e.target.closest&&e.target.closest('#wheel .sl');if(g){clearTimeout(popT);showPop(g);return}
  if(e.target.closest&&e.target.closest('#wpop')){clearTimeout(popT);return}if($('wpop')&&!$('wpop').hidden){clearTimeout(popT);popT=setTimeout(hidePop,300)}});
-document.addEventListener('focusin',e=>{const g=e.target.closest&&e.target.closest('#wheel .sl');if(g)showPop(g)});
+if(0)document.addEventListener('focusin',e=>{const g=e.target.closest&&e.target.closest('#wheel .sl');if(g)showPop(g)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hidePop()});
 function drawSide(){
  const st=stats(sel,selSub),list=VT().filter(t=>(!sel||t.s===sel)&&(!selSub||t.sub===selSub));
@@ -916,6 +919,7 @@ document.addEventListener('click',e=>{const g=s=>e.target.closest(s);let b;
  if(g('[data-stop]')){stopSay();return}
  if(b=g('[data-show]')){const n=document.querySelector('[data-tx="'+b.dataset.show+'"]');if(n)n.hidden=!n.hidden;return}
  if(b=g('[data-go]')){openIntro(b.dataset.go);return}
+ if(b=g('[data-start]')){if(kcDue())return;openIntro(b.dataset.start);startLearn();return}
  if(g('#startL')){startLearn();return}
  if(g('#chk')){check();return}
  if(g('#ex')){showExp();return}

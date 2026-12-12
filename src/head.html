@@ -31,7 +31,7 @@ h3{font-size:17px;margin:0 0 8px}
 .wheel{width:100%;max-width:520px;display:block;margin:0 auto}
 .wheel .sl{cursor:pointer}.wheel .sl:focus{outline:none}.wheel .sl:focus-visible path.base{stroke:var(--ink);stroke-width:3}
 .wheel g.sl{transition:transform .25s}
-.wwrap{position:relative}.wheel .lw{cursor:pointer}.wheel .lw:hover path.base,.wheel .lw:focus-visible path.base{fill-opacity:.45;stroke:var(--ink);stroke-width:1.5}.wheel .lw:focus{outline:none}
+.wwrap{position:relative}.wheel .slabel{opacity:0;transition:opacity .15s}.wheel .sl:hover .slabel,.wheel .sl:focus-visible .slabel{opacity:1}.wheel .lw{cursor:pointer}.wheel .lw:hover path.base,.wheel .lw:focus-visible path.base{fill-opacity:.45;stroke:var(--ink);stroke-width:1.5}.wheel .lw:focus{outline:none}
 .wles:not(:empty){margin-top:16px;border-top:1px solid var(--line);padding-top:14px}.wles .list{display:grid;gap:8px}.whd{display:flex;align-items:center;gap:8px;font-size:16px}
 .lnum{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:7px;color:#fff;font-size:12px;font-weight:700;padding:0 4px}.wpop{position:absolute;z-index:6;width:300px;max-width:92%;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(10,20,40,.22);padding:12px 14px}
 .wpop h4{margin:0 0 2px;font-size:16px;display:flex;align-items:center;gap:8px}.wpop h4 span:not(.dot){color:var(--mute);font-weight:500}.wpop .pc{margin:0 0 8px;font-size:13px;color:var(--mute)}.wpop .pc b{color:var(--ink)}
@@ -193,7 +193,7 @@ body.cloud #demo,body.cloud #reset{display:none}
 <main>
 <section id="home">
 <h1>عجلة إتقانك</h1>
-<p class="sub">كل شريحة فرعٌ من فروع اللغة العربية، وشريحة اللغة مقسومة إلى النحو والصرف والبلاغة. مرّر المؤشّر على شريحة لترى ملخّصها ودروسها الجاهزة، واضغطها لعرض كلّ دروس الكتاب في هذا الفرع.</p>
+<p class="sub">كل شريحة فرعٌ من فروع اللغة العربية، وشريحة اللغة مقسومة إلى النحو والصرف والبلاغة. مرّر المؤشّر على شريحة ليظهر اسم فرعها، واضغطها لتنقسم إلى شرائح بأسماء دروس الكتاب، ثم اضغط الدرس لتبدأ.</p>
 <div class="grades" id="grades" role="tablist" aria-label="الصف"></div>
 <div class="pills" id="terms" role="tablist" aria-label="الفصل"></div>
 <div class="grid">

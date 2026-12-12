@@ -60,6 +60,7 @@ document.addEventListener('click',e=>{const g=s=>e.target.closest(s);let b;
  if(g('[data-stop]')){stopSay();return}
  if(b=g('[data-show]')){const n=document.querySelector('[data-tx="'+b.dataset.show+'"]');if(n)n.hidden=!n.hidden;return}
  if(b=g('[data-go]')){openIntro(b.dataset.go);return}
+ if(b=g('[data-start]')){if(kcDue())return;openIntro(b.dataset.start);startLearn();return}
  if(g('#startL')){startLearn();return}
  if(g('#chk')){check();return}
  if(g('#ex')){showExp();return}
