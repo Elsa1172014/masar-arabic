@@ -11,9 +11,13 @@ const rd=d.querySelector('#wheel .sl[data-id="read"]');rd.dispatchEvent(new w.Mo
 ok(!d.getElementById('wpop').hidden&&/القراءة/.test(d.getElementById('wpop').textContent),'hover shows reading popup');
 const gr=d.querySelector('#wheel .sl[data-sub]');gr.dispatchEvent(new w.MouseEvent('mouseover',{bubbles:true}));
 ok(d.getElementById('wpop').textContent.includes(gr.dataset.sub),'moving to another slice shows '+gr.dataset.sub);
-click('#wpop [data-popall]');ok(/كلّ دروس الكتاب/.test(d.getElementById('side').textContent),'popup → full lesson list');
-click('#legend [data-id="read"]');const rows=d.querySelectorAll('#side .les');ok(rows.length>=13,'reading lessons listed: '+rows.length);
-ok(/بانَ الخَليطُ/.test(d.getElementById('side').textContent),'Jarir lesson listed');
+click('#wpop [data-popall]');ok(/دروس النحو والصرف/.test(d.getElementById('wles').textContent),'popup → lesson list under wheel');
+click('#legend [data-id="read"]');const ctr=[...d.querySelectorAll('#ctr text')].map(x=>x.textContent);ok(ctr[1]==='القراءة','center shows strand name: '+ctr.join(' '));
+const lw=d.querySelectorAll('#wheel .lw');ok(lw.length>=13,'reading slice split into lesson wedges: '+lw.length);
+const rows=d.querySelectorAll('#wles .les');ok(rows.length===lw.length,'lessons listed under the wheel: '+rows.length);
+ok(/بانَ الخَليطُ/.test(d.getElementById('wles').textContent),'Jarir lesson listed');
+const jw=d.querySelector('#wheel .lw[data-go="r13"]');jw.dispatchEvent(new w.MouseEvent('mouseover',{bubbles:true}));ok(/ابدأ الدرس/.test(d.getElementById('wpop').textContent),'lesson wedge hover shows lesson card');
+click(jw);ok(!d.getElementById('intro').hidden,'clicking a lesson wedge opens the lesson');click('[data-back]');click('#legend [data-id="read"]');
 click('[data-go="r13"]');ok(/كتاب الطالب ص 44/.test(d.getElementById('intro').textContent)&&/ARB\.2\.2\.01\.043/.test(d.getElementById('intro').textContent),'intro shows book page + outcome');
 click('#startL');ok(/نمط (الكتاب|الامتحان)/.test(d.querySelector('#learn .lhead').textContent),'question shows source tag');
 ok(/المستوى الأوّل/.test(d.querySelector('#learn .lhead').textContent),'starts at level 1');

@@ -31,7 +31,9 @@ h3{font-size:17px;margin:0 0 8px}
 .wheel{width:100%;max-width:520px;display:block;margin:0 auto}
 .wheel .sl{cursor:pointer}.wheel .sl:focus{outline:none}.wheel .sl:focus-visible path.base{stroke:var(--ink);stroke-width:3}
 .wheel g.sl{transition:transform .25s}
-.wwrap{position:relative}.wpop{position:absolute;z-index:6;width:300px;max-width:92%;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(10,20,40,.22);padding:12px 14px}
+.wwrap{position:relative}.wheel .lw{cursor:pointer}.wheel .lw:hover path.base,.wheel .lw:focus-visible path.base{fill-opacity:.45;stroke:var(--ink);stroke-width:1.5}.wheel .lw:focus{outline:none}
+.wles:not(:empty){margin-top:16px;border-top:1px solid var(--line);padding-top:14px}.wles .list{display:grid;gap:8px}.whd{display:flex;align-items:center;gap:8px;font-size:16px}
+.lnum{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:7px;color:#fff;font-size:12px;font-weight:700;padding:0 4px}.wpop{position:absolute;z-index:6;width:300px;max-width:92%;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(10,20,40,.22);padding:12px 14px}
 .wpop h4{margin:0 0 2px;font-size:16px;display:flex;align-items:center;gap:8px}.wpop h4 span:not(.dot){color:var(--mute);font-weight:500}.wpop .pc{margin:0 0 8px;font-size:13px;color:var(--mute)}.wpop .pc b{color:var(--ink)}
 .wpop .pt{font-size:12px;font-weight:700;color:var(--mute);margin:4px 0}.wpop .pl{display:grid;gap:4px;margin-bottom:8px}
 .wpop .pl button{display:block;text-align:start;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:7px 10px;color:var(--ink);font-weight:600;font-size:14px}.wpop .pl button:hover{border-color:var(--ink)}.wpop .pl small{display:block;font-weight:400;color:var(--mute);font-size:12px}
@@ -199,6 +201,7 @@ body.cloud #demo,body.cloud #reset{display:none}
 <div class="wwrap" id="wwrap"><svg class="wheel" id="wheel" viewBox="0 0 420 420" role="img" aria-label="عجلة الإتقان"></svg><div class="wpop" id="wpop" hidden role="dialog" aria-label="ملخّص الفرع"></div></div>
 <div class="key"><span><b></b>متقَن</span><span><b style="opacity:.45"></b>متعلَّم</span><span><b style="opacity:.12"></b>متبقٍّ</span></div>
 <div class="legend" id="legend"></div>
+<div id="wles" class="wles"></div>
 </div>
 <div class="card" id="side"></div>
 </div>
