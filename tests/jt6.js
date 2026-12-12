@@ -1,0 +1,20 @@
+// wheel hover popup, language sub-slices, ALEKS-style lesson list, source tags, sample lesson
+const {JSDOM}=require('jsdom');const fs=require('fs');
+const html=fs.readFileSync(__dirname+'/../index.html','utf8');const errs=[];
+const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){w.scrollTo=()=>{};w.onerror=(m)=>errs.push(m);w.Element.prototype.scrollIntoView=()=>{}}});
+const w=dom.window,d=w.document;w.addEventListener('error',e=>errs.push(e.message));
+const click=s=>{const el=typeof s==='string'?d.querySelector(s):s;if(!el)throw new Error('missing '+s);el.dispatchEvent(new w.MouseEvent('click',{bubbles:true}))};
+const ok=(c,m)=>{if(!c)throw new Error('FAIL '+m);console.log('ok',m)};
+click('#demo');
+const subs=[...d.querySelectorAll('#wheel .sl[data-sub]')].map(x=>x.dataset.sub);ok(subs.length===2,'language split into sub-slices: '+subs.join(' | '));
+const rd=d.querySelector('#wheel .sl[data-id="read"]');rd.dispatchEvent(new w.MouseEvent('mouseover',{bubbles:true}));
+ok(!d.getElementById('wpop').hidden&&/القراءة/.test(d.getElementById('wpop').textContent),'hover shows reading popup');
+const gr=d.querySelector('#wheel .sl[data-sub]');gr.dispatchEvent(new w.MouseEvent('mouseover',{bubbles:true}));
+ok(d.getElementById('wpop').textContent.includes(gr.dataset.sub),'moving to another slice shows '+gr.dataset.sub);
+click('#wpop [data-popall]');ok(/كلّ دروس الكتاب/.test(d.getElementById('side').textContent),'popup → full lesson list');
+click('#legend [data-id="read"]');const rows=d.querySelectorAll('#side .les');ok(rows.length>=13,'reading lessons listed: '+rows.length);
+ok(/بانَ الخَليطُ/.test(d.getElementById('side').textContent),'Jarir lesson listed');
+click('[data-go="r13"]');ok(/كتاب الطالب ص 44/.test(d.getElementById('intro').textContent)&&/ARB\.2\.2\.01\.043/.test(d.getElementById('intro').textContent),'intro shows book page + outcome');
+click('#startL');ok(/نمط (الكتاب|الامتحان)/.test(d.querySelector('#learn .lhead').textContent),'question shows source tag');
+ok(/المستوى الأوّل/.test(d.querySelector('#learn .lhead').textContent),'starts at level 1');
+console.log('errors',errs);if(errs.length)process.exit(1);

@@ -79,7 +79,7 @@ document.addEventListener('click',e=>{const g=s=>e.target.closest(s);let b;
  if(g('#reset')){store.del(KEY);store.del(SUBK);store.del(ASGK);store.del('masar.ar.v2.simsubs');load();sel=null;draw();return}
  if(b=g('[data-cur]')){cur=b.dataset.cur;document.querySelectorAll('[data-cur]').forEach(x=>x.classList.toggle('on',x===b));render();return}
  if(b=g('[data-role]')){role=b.dataset.role;sel=null;document.querySelectorAll('[data-role]').forEach(x=>x.classList.toggle('on',x===b));render();return}
- if(b=g('[data-term]')){term=b.dataset.term;sel=null;draw();return}
+ if(b=g('[data-term]')){term=b.dataset.term;sel=null;selSub=null;draw();return}
  if(b=g('[data-ttab]')){tTab=b.dataset.ttab;tOpen=-1;drawTeach();return}
  if(b=g('[data-sort]')){tSort=b.dataset.sort;tOpen=-1;drawTeach();return}
  if(b=g('[data-row]')){tOpen=tOpen===+b.dataset.row?-1:+b.dataset.row;drawTeach();return}
@@ -87,8 +87,9 @@ document.addEventListener('click',e=>{const g=s=>e.target.closest(s);let b;
  if(b=g('[data-unasg]')){setAsg(assigned().filter(x=>x!==b.dataset.unasg));drawTeach();return}
  if(b=g('[data-grade]')){grade(b.dataset.sid,b.dataset.grade);return}
  if(g('#ctr')){if(role==='s'){pct=!pct;draw()}return}
- if(g('#all')){sel=null;role==='t'?drawTeach():draw();return}
- if((b=g('.sl,.legend [data-id]'))&&b.dataset.id){const s=S.find(x=>x.id===b.dataset.id);sel=sel===s?null:s;role==='t'?drawTeach():draw()}
+ if(g('#all')){sel=null;selSub=null;role==='t'?drawTeach():draw();return}
+ if(b=g('[data-popall]')){hidePop();sel=S.find(x=>x.id===b.dataset.popall);selSub=b.dataset.sub||null;role==='t'?drawTeach():draw();$('side').scrollIntoView({behavior:'smooth',block:'start'});return}
+ if((b=g('.sl,.legend [data-id]'))&&b.dataset.id){const s=S.find(x=>x.id===b.dataset.id),sb=b.dataset.sub||null;if(sel===s&&selSub===sb){sel=null;selSub=null}else{sel=s;selSub=sb}hidePop();role==='t'?drawTeach():draw()}
 });
 document.addEventListener('input',e=>{if(e.target.id==='ans'){const n=words(e.target.value);$('wc').textContent=n+' كلمة';$('sub').disabled=n<15}});
 document.addEventListener('keydown',e=>{

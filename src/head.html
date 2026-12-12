@@ -30,7 +30,18 @@ h3{font-size:17px;margin:0 0 8px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
 .wheel{width:100%;max-width:520px;display:block;margin:0 auto}
 .wheel .sl{cursor:pointer}.wheel .sl:focus{outline:none}.wheel .sl:focus-visible path.base{stroke:var(--ink);stroke-width:3}
-.wheel g.sl{transition:transform .25s}.ctr{cursor:pointer}
+.wheel g.sl{transition:transform .25s}
+.wwrap{position:relative}.wpop{position:absolute;z-index:6;width:300px;max-width:92%;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(10,20,40,.22);padding:12px 14px}
+.wpop h4{margin:0 0 2px;font-size:16px;display:flex;align-items:center;gap:8px}.wpop h4 span:not(.dot){color:var(--mute);font-weight:500}.wpop .pc{margin:0 0 8px;font-size:13px;color:var(--mute)}.wpop .pc b{color:var(--ink)}
+.wpop .pt{font-size:12px;font-weight:700;color:var(--mute);margin:4px 0}.wpop .pl{display:grid;gap:4px;margin-bottom:8px}
+.wpop .pl button{display:block;text-align:start;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:7px 10px;color:var(--ink);font-weight:600;font-size:14px}.wpop .pl button:hover{border-color:var(--ink)}.wpop .pl small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.lst{font-style:normal;font-size:14px;width:20px;text-align:center}.lst.m{color:var(--ok)}.lst.l{color:var(--warn)}.lst.r{color:var(--mute)}.lst.k{font-size:12px;opacity:.7}
+.mix{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px;align-items:center}.mix span{font-size:11.5px;border-radius:999px;padding:2px 8px;border:1px solid var(--line)}.mix .mk{background:color-mix(in srgb,#2f6fed 10%,transparent)}.mix .mh{background:color-mix(in srgb,#ff6b4a 12%,transparent)}.mix .me{background:color-mix(in srgb,#12a37f 12%,transparent)}.mix .pre{border:none;color:var(--mute);padding:0}
+.mix .lv{display:inline-flex;gap:2px;border:none;padding:0}.mix .lv i{width:6px;height:10px;border-radius:2px;background:var(--mute);opacity:.35}.mix .lv i:nth-child(2){height:13px;opacity:.55}.mix .lv i:nth-child(3){height:16px;opacity:.8}
+.mix.big span{font-size:13px;padding:4px 10px}.sub2.big{font-size:15px;color:var(--ink);margin-top:14px}.lhint{font-size:13px;color:var(--mute);margin:2px 0 8px}
+.srcc{font-size:12px;border-radius:999px;padding:3px 10px;font-weight:600}.srcc.k{background:color-mix(in srgb,#2f6fed 14%,transparent)}.srcc.h{background:color-mix(in srgb,#ff6b4a 16%,transparent)}.srcc.e{background:color-mix(in srgb,#12a37f 16%,transparent)}
+.imeta{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}.imeta span{font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:8px;padding:3px 9px}
+.ladder{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.ladder div{border:1px solid var(--line);border-radius:10px;padding:8px;font-size:13px;text-align:center}.ladder b{display:block;font-size:18px}.ladder div:nth-child(2){background:var(--soft)}.ladder div:nth-child(3){background:color-mix(in srgb,var(--ink) 8%,transparent)}.ctr{cursor:pointer}
 .grades{display:flex;gap:2px;margin:0 0 10px;overflow-x:auto;scrollbar-width:none}
 .grades button{border:0;background:transparent;color:var(--mute);border-bottom:3px solid transparent;padding:6px 10px;min-height:48px;font-weight:600;font-size:14px;white-space:nowrap;line-height:1.3}
 .grades button small{display:block;font-weight:500;font-size:11px}
@@ -180,12 +191,12 @@ body.cloud #demo,body.cloud #reset{display:none}
 <main>
 <section id="home">
 <h1>عجلة إتقانك</h1>
-<p class="sub">كل شريحة فرعٌ من فروع اللغة العربية. اختر شريحة لترى المهارات الجاهزة للتعلّم الآن.</p>
+<p class="sub">كل شريحة فرعٌ من فروع اللغة العربية، وشريحة اللغة مقسومة إلى النحو والصرف والبلاغة. مرّر المؤشّر على شريحة لترى ملخّصها ودروسها الجاهزة، واضغطها لعرض كلّ دروس الكتاب في هذا الفرع.</p>
 <div class="grades" id="grades" role="tablist" aria-label="الصف"></div>
 <div class="pills" id="terms" role="tablist" aria-label="الفصل"></div>
 <div class="grid">
 <div class="card">
-<svg class="wheel" id="wheel" viewBox="0 0 420 420" role="img" aria-label="عجلة الإتقان"></svg>
+<div class="wwrap" id="wwrap"><svg class="wheel" id="wheel" viewBox="0 0 420 420" role="img" aria-label="عجلة الإتقان"></svg><div class="wpop" id="wpop" hidden role="dialog" aria-label="ملخّص الفرع"></div></div>
 <div class="key"><span><b></b>متقَن</span><span><b style="opacity:.45"></b>متعلَّم</span><span><b style="opacity:.12"></b>متبقٍّ</span></div>
 <div class="legend" id="legend"></div>
 </div>
