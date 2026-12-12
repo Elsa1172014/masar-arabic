@@ -1,9 +1,8 @@
-// masar-tts: returns a playable MP3 URL for a listening passage. Text comes only from the
-// masar_audio table (keys inserted by the platform), so callers cannot synthesise arbitrary text.
-// First request generates the clip with a neural Arabic voice and caches it in the public
-// "masar-audio" bucket; later requests return the cached file.
+// masar-tts: returns a playable MP3 URL for a listening passage, generated with the official
+// Azure AI Speech REST API (secrets AZURE_SPEECH_KEY + AZURE_SPEECH_REGION).
+// Text comes only from the masar_audio table, so callers cannot synthesise arbitrary text.
+// The first request generates the clip and caches it in the public "masar-audio" bucket.
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
-// Edge "read aloud" neural voices over a plain WebSocket (Deno-native; the npm ws client does not run here).
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -11,99 +10,20 @@ const cors = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
-
-const TOKEN = "6A5AA1D4EAFF4E9FB37E23D68491D6F4";
-const EDGE_COPYRIGHT = "Copyright (C) Microsoft Corporation. All rights reserved.";
-const SWAP_FIRST_WORD = { swappedWord: 0xEF0569FB, swappedSum: 0x76F50F34, swappedProduct: 0xC3EFEA97 };
-const SWAP_SECOND_WORD = { swappedWord: 0xC31713DB, swappedSum: 0x1881CE3C, swappedProduct: 0x35BD1EC9 };
-const MIX_FIRST_WORD = [0xCF98B111, 0x87085B9F, 0x12CEB96D, 0x257E1D83];
-const MIX_SECOND_WORD = [0xA27416F5, 0xD38396FF, 0x7C932B89, 0xBFA49F69];
-async function hashSecMsGecV2(ticksAndToken: string) {
-    const message = new TextEncoder().encode(EDGE_COPYRIGHT + ticksAndToken);
-    const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", message));
-    return `${toUpperHex(cs64(message, digest))}-${toUpperHex(digest)}`;
-}
-function cs64(message: Uint8Array, digest: Uint8Array) {
-    const digestView = new DataView(digest.buffer, digest.byteOffset, digest.byteLength);
-    const firstKey = (digestView.getUint32(0, true) | 1) >>> 0;
-    const secondKey = (digestView.getUint32(4, true) | 1) >>> 0;
-    // The message is read as little-endian 32-bit word pairs, zero-padded to a whole pair.
-    const padded = new Uint8Array(Math.ceil(message.length / 8) * 8);
-    padded.set(message);
-    const words = new DataView(padded.buffer);
-    let swapSum = 0;
-    let lastSwap = 0;
-    let mix = 0;
-    let mixSum = 0;
-    for (let offset = 0; offset < padded.length; offset += 8) {
-        const firstWord = words.getUint32(offset, true);
-        const secondWord = words.getUint32(offset + 4, true);
-        const firstSwap = swapTerm(firstWord, firstKey, SWAP_FIRST_WORD);
-        lastSwap = swapTerm(secondWord, secondKey, SWAP_SECOND_WORD);
-        swapSum = (swapSum + firstSwap + lastSwap) >>> 0;
-        mix = swapAndMultiply(Math.imul(mix + firstWord, firstKey), MIX_FIRST_WORD);
-        mixSum = (mixSum + mix) >>> 0;
-        mix = swapAndMultiply(Math.imul(mix + secondWord, secondKey), MIX_SECOND_WORD);
-        mixSum = (mixSum + mix) >>> 0;
-    }
-    const checksum = new Uint8Array(8);
-    const checksumView = new DataView(checksum.buffer);
-    checksumView.setUint32(0, lastSwap ^ mix, true);
-    checksumView.setUint32(4, swapSum ^ mixSum, true);
-    return checksum;
-}
-function swapTerm(word: number, key: number, multipliers: any) {
-    const sum = Math.imul(word, key) + Math.imul(swapHalves(word), multipliers.swappedWord);
-    const product = Math.imul(swapHalves(sum), multipliers.swappedSum) >>> 0;
-    return (Math.imul(swapHalves(product), multipliers.swappedProduct) + product) >>> 0;
-}
-function swapAndMultiply(value: number, multipliers: number[]) {
-    for (const multiplier of multipliers) {
-        value = Math.imul(swapHalves(value), multiplier) >>> 0;
-    }
-    return value;
-}
-function swapHalves(value: number) {
-    return ((value << 16) | (value >>> 16)) >>> 0;
-}
-function toUpperHex(bytes: Uint8Array) {
-    return Array.from(bytes, (b: number) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
-}
-
-async function secMsGec() {
-  const ticks = Math.floor(Date.now() / 1000) + 11644473600, rounded = ticks - (ticks % 300);
-  return hashSecMsGecV2(`${rounded * 10000000}${TOKEN}`);
-}
-const ts = () => new Date().toUTCString().replace("GMT", "GMT+0000 (Coordinated Universal Time)");
 const xmlEsc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 async function synth(text: string, voice: string): Promise<Uint8Array> {
-  const url = `wss://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1?TrustedClientToken=${TOKEN}&Sec-MS-GEC=${await secMsGec()}&Sec-MS-GEC-Version=2-143.0.3650.96&ConnectionId=${crypto.randomUUID().replace(/-/g, "")}`;
-  const headers = { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0", "Origin": "chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold" };
-  // deno-lint-ignore no-explicit-any
-  const ws = new (WebSocket as any)(url, { headers });
-  ws.binaryType = "arraybuffer";
-  const chunks: Uint8Array[] = [];
-  const rid = crypto.randomUUID().replace(/-/g, "");
-  const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="https://www.w3.org/2001/mstts" xml:lang="ar-AE"><voice name="${voice}"><prosody pitch="+0Hz" rate="-6%" volume="+0%">${xmlEsc(text)}</prosody></voice></speak>`;
-  await new Promise<void>((resolve, reject) => {
-    const to = setTimeout(() => { try { ws.close(); } catch (_) { /**/ } reject(new Error("timeout")); }, 55000);
-    ws.onopen = () => {
-      ws.send(`X-Timestamp:${ts()}\r\nContent-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n{"context":{"synthesis":{"audio":{"metadataoptions":{"sentenceBoundaryEnabled":"false","wordBoundaryEnabled":"false"},"outputFormat":"audio-24khz-48kbitrate-mono-mp3"}}}}`);
-      ws.send(`X-RequestId:${rid}\r\nContent-Type:application/ssml+xml\r\nX-Timestamp:${ts()}Z\r\nPath:ssml\r\n\r\n${ssml}`);
-    };
-    ws.onmessage = (m: MessageEvent) => {
-      if (typeof m.data === "string") { if (m.data.includes("Path:turn.end")) { clearTimeout(to); try { ws.close(); } catch (_) { /**/ } resolve(); } return; }
-      const b = new Uint8Array(m.data as ArrayBuffer); if (b.length < 2) return;
-      const hl = (b[0] << 8) | b[1], head = new TextDecoder().decode(b.subarray(2, 2 + hl));
-      if (head.includes("Path:audio")) chunks.push(b.subarray(2 + hl));
-    };
-    ws.onerror = (e: Event) => { clearTimeout(to); reject(new Error("ws error " + ((e as ErrorEvent).message || ""))); };
-    ws.onclose = (e: CloseEvent) => { clearTimeout(to); if (!chunks.length) reject(new Error(`closed ${e.code} ${e.reason}`)); else resolve(); };
+  const key = Deno.env.get("AZURE_SPEECH_KEY"), region = Deno.env.get("AZURE_SPEECH_REGION");
+  if (!key || !region) throw new Error("azure_not_configured");
+  const lang = voice.slice(0, 5);
+  const ssml = `<speak version="1.0" xml:lang="${lang}"><voice name="${voice}"><prosody rate="-6%">${xmlEsc(text).replace(/\n/g, '<break time="700ms"/>')}</prosody></voice></speak>`;
+  const r = await fetch(`https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`, {
+    method: "POST",
+    headers: { "Ocp-Apim-Subscription-Key": key, "Content-Type": "application/ssml+xml", "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3", "User-Agent": "masar-arabic" },
+    body: ssml,
   });
-  const n = chunks.reduce((a, c) => a + c.length, 0), out = new Uint8Array(n);
-  let o = 0; for (const c of chunks) { out.set(c, o); o += c.length; }
-  return out;
+  if (!r.ok) throw new Error(`azure ${r.status} ${(await r.text()).slice(0, 120)}`);
+  return new Uint8Array(await r.arrayBuffer());
 }
 
 Deno.serve(async (req) => {
@@ -127,6 +47,6 @@ Deno.serve(async (req) => {
     return json({ url: url(path) });
   } catch (e) {
     console.error("tts failed", key, String(e));
-    return json({ error: "tts_failed" }, 502);
+    return json({ error: String(e).includes("azure_not_configured") ? "not_configured" : "tts_failed" }, 503);
   }
 });
