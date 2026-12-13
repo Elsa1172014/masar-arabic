@@ -217,7 +217,7 @@ body.cloud #demo,body.cloud #reset{display:none}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 {
-const READY=[10];
+const READY=[9,10];
 /* ===== shared content helpers & rubrics ===== */
 const Q=(d,s,a,o,e,i,p)=>({d,s,a,o,e,i,p});
 const E=(d,s,m,r,p)=>({k:'e',d,s,m,r,p});
@@ -1649,7 +1649,7 @@ function drawSide(){
  if(U.placed){h+=`<div class="sec">جاهزة للتعلّم · ${rd.length}</div><div class="list">`+(rd.length?(sel&&sel.id==='lang'?subGroups(rd):rd.map(t=>topicRow(t)).join('')):'<div class="topic"><div class="t"><small>لا مهارات جاهزة هنا الآن. أكمل متطلّباتها في فروع أخرى.</small></div></div>')+`</div>`;
   if(sel)h+=`<div class="sec">كلّ دروس الكتاب في ${esc(selSub||sel.name)} · ${list.length}</div><p class="lhint">اختر أيّ درس. كلّ درس يمزج أسئلة بنمط الكتاب وأسئلة بنمط هيكل الامتحان، في ثلاثة مستويات متدرّجة، وينتهي بسؤال مقالي.</p><div class="list">`+(sel.id==='lang'&&!selSub?[...new Set(list.map(t=>t.sub))].map(sb=>`<div class="sub2 big">${esc(sb)}</div>`+lessonList(list.filter(t=>t.sub===sb),VT().filter(t=>t.s===sel))).join(''):lessonList(list,VT().filter(t=>t.s===sel)))+`</div>`;
   if(!sel&&lk.length)h+=`<div class="sec">مقفلة · ${lk.length}</div><div class="list">`+lk.map(t=>`<div class="topic lock"><div class="t"><div>${esc(t.n)}</div><small>تحتاج أولًا: ${t.pre.filter(p=>byId[p].st==='r').map(p=>esc(byId[p].n)).join('، ')}</small></div></div>`).join('')+`</div>`;
-  h+=`<div class="banner blue" style="margin-top:16px"><p><strong>محاكاة الامتحان الوزاري.</strong> مطابقة لهيكل الوزارة للصف ${G.name} في كلّ فصل: جزء إلكتروني (نص سردي ونص معلوماتي ومهارة نحوية، 18 سؤالًا) وجزء ورقي (نص شعري بأسئلة مقالية ومهارات الفصل اللغوية، ثم كتابة باختيار أحد موضوعين).</p><div class="acts" style="margin:0">${['T1','T2','T3'].map(k=>`<button class="go sm" data-mock="${k}">محاكاة ${TN(k)}</button>`).join('')}</div></div>`;h+=`<p style="margin:16px 0 0;font-size:13px;color:var(--mute)">${U.placed&&!kcDue()&&T.some(t=>t.st==='l')?'<button class="linkb" id="kc">فحص تقدّم الآن</button> · ':''}<button class="linkb" id="reset">إعادة المنصة إلى البداية</button></p>`}
+  h+=`<div class="banner blue" style="margin-top:16px"><p><strong>محاكاة الامتحان الوزاري.</strong> مطابقة لهيكل الوزارة للصف ${G.name} في كلّ فصل: جزء إلكتروني (نص سردي ونص معلوماتي ومهارة نحوية، 18 سؤالًا) وجزء ورقي (نص شعري بأسئلة مقالية ومهارات الفصل اللغوية، ثم كتابة باختيار أحد موضوعين).</p><div class="acts" style="margin:0">${Object.keys(MOCKS).map(k=>`<button class="go sm" data-mock="${k}">محاكاة ${TN(k)}</button>`).join('')}</div></div>`;h+=`<p style="margin:16px 0 0;font-size:13px;color:var(--mute)">${U.placed&&!kcDue()&&T.some(t=>t.st==='l')?'<button class="linkb" id="kc">فحص تقدّم الآن</button> · ':''}<button class="linkb" id="reset">إعادة المنصة إلى البداية</button></p>`}
  if(!U.placed&&sel)h+=`<div class="sec">دروس ${esc(selSub||sel.name)} في الكتاب · ${list.length}</div><div class="list">${lessonList(list,VT().filter(t=>t.s===sel))}</div>`;
  if(sel)h+=`<p style="margin:14px 0 0"><button class="ghost" id="all">عرض كل الفروع</button></p>`;
  $('side').innerHTML=h}
