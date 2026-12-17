@@ -14,8 +14,8 @@ const desc=id=>{const o=new Set,st=[...(kids[id]||[])];while(st.length){const x=
 let U={placed:false,since:0,log:[]},cur='moe',role='s',term='all',sel=null,selSub=null,pct=false,tTab='ov';
 const M0=G.M0,L0=G.L0;
 function load(){const sv=store.get(KEY);T.forEach(t=>{t.st='r';t.pts=0});U={placed:false,since:0,log:[]};
- if(sv){U={placed:!!sv.placed,since:sv.since||0,log:sv.log||[]};T.forEach(t=>{if(sv.st&&sv.st[t.id])t.st=sv.st[t.id];if(sv.pts&&sv.pts[t.id])t.pts=sv.pts[t.id]})}}
-function save(){store.set(KEY,{placed:U.placed,since:U.since,log:U.log.slice(-400),st:Object.fromEntries(T.map(t=>[t.id,t.st])),pts:Object.fromEntries(T.filter(t=>t.pts).map(t=>[t.id,t.pts]))})}
+ if(sv){U={placed:!!sv.placed,since:sv.since||0,log:sv.log||[],lx:sv.lx||{base:{},les:{}}};T.forEach(t=>{if(sv.st&&sv.st[t.id])t.st=sv.st[t.id];if(sv.pts&&sv.pts[t.id])t.pts=sv.pts[t.id]})}}
+function save(){store.set(KEY,{placed:U.placed,since:U.since,log:U.log.slice(-400),st:Object.fromEntries(T.map(t=>[t.id,t.st])),pts:Object.fromEntries(T.filter(t=>t.pts).map(t=>[t.id,t.pts])),lx:U.lx})}
 const logEv=(k,id,ok)=>{U.log.push({t:Date.now(),k,id,ok});save()};
 let subs=()=>store.get(SUBK)||[],setSubs=v=>store.set(SUBK,v);
 let assigned=()=>store.get(ASGK)||[],setAsg=v=>store.set(ASGK,v);
