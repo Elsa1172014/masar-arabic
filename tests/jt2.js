@@ -4,7 +4,7 @@ const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,before
 const w=dom.window,d=w.document;const click=s=>{const el=typeof s==='string'?d.querySelector(s):s;if(!el)throw new Error('missing '+s);el.dispatchEvent(new w.MouseEvent('click',{bubbles:true}))};
 click('#demo');
 for(const id of ['r4','l2']){ // a reading skill with passage, a listening skill
- const b=d.querySelector(`[data-go="${id}"]`);if(!b){console.log('not ready',id);continue}click(b);click('#startL');
+ const b=d.querySelector(`[data-go="${id}"]`);if(!b){console.log("not ready",id);continue}w.openIntro(id);click("#startL");
  const seen=[];let s=0;while(!d.querySelector('#learn .done')&&s<20){s++;
   if(d.querySelector('#ans')){seen.push('E');const a=d.querySelector('#ans');a.value='كلمة '.repeat(20);a.dispatchEvent(new w.Event('input',{bubbles:true}));click('#sub');d.querySelectorAll('[data-rub]').forEach(x=>x.checked=true);click('#rate');if(d.querySelector('#learn .done'))break;click('#chk');continue}
   seen.push(d.querySelector('.lvl').textContent.trim().split(' ')[1]+(d.querySelector('.psg')?'+P':''));click(d.querySelectorAll('.opt')[0]);click('#chk');if(d.querySelector('#learn .done'))break;click('#chk')}

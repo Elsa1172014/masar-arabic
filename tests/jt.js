@@ -10,7 +10,7 @@ click('#place');let n=0;while(vis('test')&&d.querySelector('#tchk')){click(d.que
 console.log('placement q',n,d.querySelector('#test h1').textContent);
 click('[data-back]');console.log('center after',d.querySelector('#ctr text').textContent,'ready',d.querySelectorAll('#side [data-go]').length);
 // learn the first ready skill, answering correctly by reading the answer from state via text match
-const first=d.querySelector('#side [data-go]:not([data-go="r13"])').dataset.go;click(`[data-go="${first}"]`);click('#startL');
+const first=d.querySelector('#side [data-go]:not([data-go="r13"])').dataset.go;w.openIntro(first);click("#startL");
 let steps=0;while(vis('learn')&&steps<60){steps++;
  if(d.querySelector('#ans')){const a=d.querySelector('#ans');a.value='هذه إجابة تجريبية طويلة بما يكفي لاختبار التسليم في المنصة وهي تحتوي على أكثر من خمس عشرة كلمة كاملة هنا الآن';a.dispatchEvent(new w.Event('input',{bubbles:true}));click('#sub');d.querySelectorAll('[data-rub]').forEach(x=>x.checked=true);click('#rate');if(d.querySelector('#learn .done'))break;click('#chk');continue}
  if(d.querySelector('#learn .done'))break;

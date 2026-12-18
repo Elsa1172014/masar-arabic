@@ -15,7 +15,7 @@ ok(/بانَ الخَليطُ/.test(d.getElementById('side').textContent),'Jarir
 const jw=d.querySelector('#wheel .lw[data-start="r13"]');ok(/بانَ الخَليطُ/.test(jw.querySelector('text').textContent),'lesson name written inside its wedge: '+jw.querySelector('text').textContent);
 click(jw);ok(!d.getElementById("lesson").hidden,"clicking a lesson wedge opens its skills wheel");click("[data-lxback]");click('#legend [data-id="read"]');
 click('[data-go="r13"]');ok(/كتاب الطالب ص 44/.test(d.getElementById('lesson').textContent)&&/ARB\.2\.2\.01\.043/.test(d.getElementById('lesson').textContent),'lesson view shows book page + outcome');click('[data-lxback]');click('#legend [data-id="read"]');
-click(d.querySelector(`#side [data-go]:not([data-go="r13"])`));click("#startL");ok(/نمط (الكتاب|الامتحان)/.test(d.querySelector('#learn .lhead').textContent),'question shows source tag');
+w.openIntro(d.querySelector(`#side [data-go]:not([data-go="r13"])`).dataset.go);click("#startL");ok(/نمط (الكتاب|الامتحان)/.test(d.querySelector('#learn .lhead').textContent),'question shows source tag');
 ok(/المستوى الأوّل/.test(d.querySelector('#learn .lhead').textContent),'starts at level 1');
 console.log('errors',errs);if(errs.length)process.exit(1);
 click('[data-back]');ok(d.querySelector('#legend [data-id="listen"]'),'listening strand shown');
