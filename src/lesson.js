@@ -68,6 +68,15 @@ const isTF2=it=>it.o&&it.o.length===2&&/^(صح|خطأ)$/.test(it.o[0]);
 const EK_={lang:'لغويّ',rule:'معرفيّ',concept:'معرفيّ',apply:'لغويّ',parse:'لغويّ',read:'فهم',listen:'فهم',lcomp:'فهم',linf:'استدلال',feat:'معرفيّ',skl:'معرفيّ'};
 const BL=(id,lv)=>lv===1?'تذكّر':lv===2?'فهم':lv===3?(/lang|apply|rule|concept|parse/.test(id)?'تطبيق':'تحليل'):lv===4?(/evaluate|leval/.test(id)?'تقويم':'تحليل'):'تقويم';
 const DOK={1:1,2:2,3:2,4:3,5:3};
+/* depth of learning: Bloom ladder + Webb DOK shown on every question and summarised per lesson */
+const BLS=['تذكّر','فهم','تطبيق','تحليل','تقويم','إبداع'],BLC=['#9aa5b1','#4f8fd9','#2bb3a3','#f2a516','#e5673a','#9b59b6'];
+const BLW={'تذكّر':'يسترجع معلومة صريحة من النصّ أو القاعدة','فهم':'يشرح المعنى بلغته ويتعرّف الفكرة','تطبيق':'يوظّف القاعدة أو المفهوم في موقف جديد','تحليل':'يفكّك النصّ ويربط الأجزاء ويستنتج غير المصرّح به','تقويم':'يحكم ويعلّل بالدليل ويوازن بين بدائل','إبداع':'ينتج نصًّا أو أداءً جديدًا'};
+const DOKN=['','استرجاع','مهارة ومفهوم','تفكير استراتيجيّ','تفكير ممتدّ'];
+const depthHTML=it=>{const b=Math.max(0,BLS.indexOf(it.bl)),d=it.dok||1;return`<div class="depth" aria-label="عمق السؤال"><div class="dl"><small>سلّم بلوم</small>${BLS.map((x,i)=>`<span class="${i===b?'on':i<b?'pa':''}" style="${i===b?'background:'+BLC[i]+';border-color:'+BLC[i]:''}">${x}</span>`).join('')}</div><div class="dl"><small>عمق المعرفة DOK</small>${[1,2,3,4].map(i=>`<span class="${i===d?'on':i<d?'pa':''}" style="${i===d?'background:#24324a;border-color:#24324a':''}">${i} ${DOKN[i]}</span>`).join('')}</div><p>يقيس هذا السؤال: <b>${esc(BLW[BLS[b]])}</b></p></div>`};
+function depthTable(id){const L=LX[id],qs=L.sk.filter(s=>s.items&&s.items.length);if(!qs.length)return'';
+ const all=qs.flatMap(s=>s.items),cnt=k=>all.filter(i=>i.bl===k).length,dk=k=>all.filter(i=>(i.dok||1)===k).length,n=all.length;
+ const bar=`<div class="dbar">${BLS.map((k,i)=>{const c=cnt(k);return c?`<i style="flex:${c};background:${BLC[i]}" title="${k}: ${c}">${k} ${Math.round(100*c/n)}%</i>`:''}).join('')}</div>`;
+ return`${bar}<table class="lxtbl dtbl"><tr><th>المهارة</th>${BLS.slice(0,5).map((k,i)=>`<th style="color:${BLC[i]}">${k}</th>`).join('')}<th>DOK 1/2/3</th><th>عمقك الحاليّ</th></tr>${qs.map(s=>{const st=sk(id,s.id),hi=st.hi||0;return`<tr><td>${esc(nm(s))}</td>${BLS.slice(0,5).map(k=>{const c=s.items.filter(i=>i.bl===k).length;return`<td>${c||'·'}</td>`}).join('')}<td>${[1,2,3].map(k=>s.items.filter(i=>(i.dok||1)===k).length).join(' / ')}</td><td>${hi?esc(LVN[hi]):'لم يبدأ'}</td></tr>`}).join('')}</table><p style="font-size:12.5px;color:var(--mute);margin:4px 0 0">${n} سؤالًا تتدرّج من التذكّر إلى التقويم (${dk(3)} سؤالًا في DOK 3)، ومهامّ التحدّث والكتابة تقيس الإبداع (DOK 4). لا يتكرّر عليك أيّ سؤال أجبت عنه.</p>`}
 function conv(t,it,k,sid,n){const ev=/evaluate|leval/.test(sid);let lv=it.d===1?(n%3===2?2:1):it.d===2?(n%2?3:2):(ev||n%2?4:3);if(ev&&it.d===3&&n%3===0)lv=5;
  return{id:t.id+'-'+k,t:isTF2(it)?'tf2':'mc',g:tagOf(it,sid),lv,dok:DOK[lv],bl:BL(sid,lv),s:it.s,q:isTF2(it)?'هل العبارة صحيحة؟':it.a,o:it.o,e:it.e,h:it.i&&it.i.length>14?it.i:'',k:EK_[sid]||'استدلال',p:it.p,src:it.src}}
 const SVGI={read:'<path d="M70 50h70v80H70z M150 50h70v80h-70z" fill="#fff" opacity=".9"/><path d="M80 65h50M80 80h50M80 95h40M160 65h50M160 80h50M160 95h40" stroke="CLR" stroke-width="4"/>',
@@ -108,6 +117,31 @@ Object.entries(window.LXA||{}).forEach(([id,ex])=>{const L=LX[id];if(!L||!L.auto
  L.sk.sort((a,b)=>ORD.indexOf(a.id)-ORD.indexOf(b.id));
  if(L.sk.some(x=>x.id==='read')){L.pre=L.pre||{};L.pre.evaluate=[L.sk.some(x=>x.id==='analyze')?'analyze':'read'];L.pre.analyze=['read'].concat(L.sk.some(x=>x.id==='lang')?['lang']:[])}});
 
+/* ---------- listening: every question gets its own very short clip (1–3 sentences of the script tied to that question) ---------- */
+const AN=x=>String(x||'').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
+const ASTOP=new Set('في من على الى عن ما ماذا لماذا كيف هل التي الذي الذين هذا هذه ذلك تلك كان كانت ان او ثم قد لا لم لن مع بين كل بعد قبل عند حتي اذا هو هي هم انه يقول قال النص المتحدث المقطع السوال الاجابه'.split(' '));
+const atok=x=>AN(x).replace(/\[\[|\]\]|[«»"'()،,.؛:؟?!\-–—…]/g,' ').split(/\s+/).map(w=>w.replace(/^(وال|بال|فال|كال|لل|ال|و|ف|ب)(?=..)/,'')).filter(w=>w.length>2&&!ASTOP.has(w));
+const asent=x=>String(x).replace(/\s*\.\.\.\s*/g,'، ').split(/(?<=[.؟!]|﴿[0-9٠-٩]+﴾)\s+|\n+/).map(z=>z.trim()).filter(z=>z.length>3);
+function clipFor(full,it){if(it.c)return it.c;const S=asent(full);if(S.length<=2)return S.join(' ');const T=S.map(z=>new Set(atok(z)));
+ const sc=parts=>{const q=new Set(parts.flatMap(atok));return T.map(t=>[...t].filter(w=>q.has(w)).length)};
+ const best=v=>v.indexOf(Math.max(...v));const pick=new Set();
+ const fields=[it.s,it.q,(it.o||[])[0],it.e,it.r&&it.r[0]];
+ if(it.t==='ord'||it.t==='ms'){const os=it.t==='ord'?it.o:(it.a||[]).map(k=>it.o[k]);os.forEach(o=>{const v=sc([o]);if(Math.max(...v)>0)pick.add(best(v))})}
+ if(it.t==='mc'&&/لم ي|ليس |ليست |عدا|إلّا|لا يُعدّ|لا ينتمي/.test(it.q||''))(it.o||[]).slice(1).forEach(o=>{const v=sc([o]);if(Math.max(...v)>=1)pick.add(best(v))});
+ if(it.t==='match')(it.m||[]).forEach(m=>{const v=sc([m[0]]);if(Math.max(...v)>0)pick.add(best(v))});
+ const v=sc(fields.filter(Boolean)),hl=(String(it.s||'').match(/\[\[(.+?)\]\]/)||[])[1];if(hl){const h=sc([hl]);if(Math.max(...h)>0)pick.add(best(h))}
+ if(!pick.size||Math.max(...v)>=2)pick.add(best(v));
+ let ix=[...pick].sort((a,b)=>a-b).slice(0,4);const wc=()=>ix.reduce((n,i)=>n+S[i].split(/\s+/).length,0);
+ if(ix.length===1&&wc()<14){const i=ix[0],n=i+1<S.length?i+1:i-1;if(n>=0)ix=[Math.min(i,n),Math.max(i,n)]}
+ let out=ix.map(i=>S[i]).join(' ');if(out.split(/\s+/).length<=40)return out;
+ const C=out.split(/(?<=[،؛:ۚۖ])\s+/),cw=C.map(z=>z.split(/\s+/).length),cs=(()=>{const q=new Set(fields.filter(Boolean).flatMap(atok));return C.map(z=>atok(z).filter(w=>q.has(w)).length)})();
+ let bi=0,bj=0,bv=-1;for(let i=0;i<C.length;i++){let w=0,v=0;for(let j=i;j<C.length;j++){w+=cw[j];v+=cs[j];if(w>35&&j>i)break;if(v>bv||(v===bv&&w<35&&j-i>bj-bi)){bv=v;bi=i;bj=j}}}
+ return C.slice(bi,bj+1).join(' ').replace(/[،؛:]$/,'.')}
+const aclean=x=>String(x).replace(/﴿[0-9٠-٩]+﴾/g,'').replace(/\[\[|\]\]/g,'').replace(/[«»"]/g,'').replace(/\((?:[^()]*?\d[^()]*?)\)/g,'').replace(/\s*\.\.\.\s*/g,'، ').replace(/\s{2,}/g,' ').trim();
+Object.keys(LX).forEach(id=>{const L=LX[id];if(!L||!L.sk)return;L.sk.forEach(s=>(s.items||[]).forEach(it=>{
+ let k=it.au||(it.p&&String(it.p)[0]==='@'?String(it.p).slice(1):null);if(!k)return;
+ if(!AU[k]&&/^px_/.test(k)&&P[k.slice(3)])AU[k]={t:'استمع إلى النصّ: '+P[k.slice(3)].t,x:P[k.slice(3)].x};if(!AU[k])return;
+ const nk=k+'~'+it.id;AU[nk]={t:AU[k].t.replace(/^استمع إلى النصّ: /,'')+' · مقطع السؤال',x:aclean(clipFor(AU[k].x,it)),full:k};it.au=nk;it.p=null}))});
 /* ---------- knowledge-check banks per grade: hand-built ones (LX.KC) win; others are drawn from early lessons ---------- */
 const KC=Object.assign({},LX.KC||{});
 (function buildKC(){const spec={rl:{name:'القراءة والاستماع',n:14,from:['read','lcomp','linf','analyze','evaluate','leval']},lang:{name:'اللغة: المفردات والبلاغة',n:10,from:['lang','concept','effect']},nahw:{name:'النحو والصرف',n:12,from:['rule','apply','parse']}};
@@ -154,7 +188,7 @@ const css=document.createElement('style');css.textContent=`
 .lxtbl{width:100%;border-collapse:collapse;font-size:14px}.lxtbl th{font-size:12.5px;color:var(--mute);font-weight:600;text-align:start;padding:6px 4px;border-bottom:1px solid var(--line)}.lxtbl td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}
 .lxkpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}.lxkpi div{border:1px solid var(--line);border-radius:12px;padding:8px 10px}.lxkpi b{display:block;font-size:20px}.lxkpi span{font-size:12.5px;color:var(--mute)}
 @media(max-width:700px){.lxkpi{grid-template-columns:repeat(2,1fr)}}
-.qmeta{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.qmeta span{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 9px;color:var(--mute)}.qmeta span.tg{background:#f2a51622;color:#8a5a00;border-color:transparent}
+.depth{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:0 0 8px;background:#fafbfd}.depth .dl{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-bottom:4px}.depth small{font-size:11.5px;color:var(--mute);min-width:92px}.depth span{font-size:11.5px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--mute);background:#fff}.depth span.pa{color:var(--ink);border-color:#c9d3e0}.depth span.on{color:#fff;font-weight:700}.depth p{margin:2px 0 0;font-size:12.5px}.dbar{display:flex;border-radius:8px;overflow:hidden;height:22px;margin:4px 0 8px}.dbar i{font-style:normal;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}.dtbl td,.dtbl th{text-align:center}.qmeta{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.qmeta span{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 9px;color:var(--mute)}.qmeta span.tg{background:#f2a51622;color:#8a5a00;border-color:transparent}
 .pts5{display:flex;gap:5px;margin:4px 0 10px;align-items:center}.pts5 i{width:28px;height:10px;border-radius:5px;background:var(--line)}.pts5 i.on{background:var(--ok)}.pts5 i.rc{background:repeating-linear-gradient(45deg,var(--warn),var(--warn) 4px,var(--line) 4px,var(--line) 8px)}.pts5 i.ps{outline:2px dashed var(--mute);outline-offset:2px}.pts5 small{color:var(--mute);margin-inline-start:6px}
 .lxpoem div{padding:3px 8px;border-radius:8px;display:flex;gap:18px;justify-content:center;flex-wrap:wrap}.lxpoem div.hl{background:#fff3c4}
 .lxpoem.pick div{cursor:pointer;border:1px dashed transparent}.lxpoem.pick div:hover{border-color:var(--line)}.lxpoem div.sel{background:#dbe7ff;border-color:#2f6fed}.lxpoem div.right{background:#d9f5e7}.lxpoem div.wrong{background:#fde2e2}
@@ -190,6 +224,7 @@ function drawLesson(msg){const id=curL,t=byId[id],L=LX[id],I=t.intro,rows=vis().
  <div class="lxgrid"><div class="lxw"><div class="sec" style="margin-top:0">عجلة المنهج · ${esc(t.s.name)}</div><svg id="lxouter" viewBox="0 0 420 420" role="img" aria-label="عجلة المنهج">${wheelSVG(rows,[(ss.m+ss.l)+'/'+ss.n,t.s.name],sel.id)}</svg></div>
  <div class="lxw inner"><div class="sec" style="margin-top:0;text-align:center">عجلة الدرس: اضغط مهارة مفتوحة</div><svg viewBox="0 0 420 420" role="img" aria-label="عجلة مهارات الدرس">${lxWheel(id)}</svg><p style="text-align:center;font-size:13px;color:var(--mute);margin:4px 0 0">تجتاز المهارة عند 70% من نقاطها فيُفتح المستوى التالي</p></div></div>
  <div class="sec">توصيات لك الآن</div>${recsHTML(id)}
+ <div class="sec">عمق التعلّم في الدرس (بلوم · DOK)</div>${depthTable(id)}
  <div class="sec">لوحة التقدّم في الدرس</div>${report(id)}
  ${L.p?`<div class="sec">نصّ الدرس</div>${poemHTML(L.p,[])}`:''}${I.r?`<div class="sec">القاعدة</div><p class="rule">${esc(I.r)}</p>`:''}`}
 
@@ -245,16 +280,25 @@ function kcDone(){const h=Q.hist.slice(-4),lvl=Math.max(1,Math.min(5,Math.round(
 
 /* ------- practice ------- */
 function startPractice(s){const st=sk(curL,s.id);if(!st.lvl)st.lvl=Math.max(1,Math.min(5,(X_().base[s.br]||{}).lvl||2));Q={mode:'learn',s,remTag:null,verify:null,plays:{}};xsave();askQ()}
-function startReview(s){const st=sk(curL,s.id),pool=shuffle(s.items.filter(i=>i.lv>=Math.max(1,(s.tgt||3)-1))),fresh=pool.filter(i=>!(st.rvSeen||[]).includes(i.id));
- Q={mode:'rev',s,list:(fresh.length>=2?fresh:pool).slice(0,2),i:0,ok:0,plays:{}};askQ()}
+function startReview(s){const st=sk(curL,s.id),lv=Math.max(1,(s.tgt||3)-1);Q={mode:'rev',s,i:0,ok:0,plays:{}};
+ let list=shuffle(s.items.filter(i=>!seenG(i.id)&&i.lv>=lv));if(list.length<2)list=list.concat(borrow(s).filter(i=>i.lv>=lv));if(list.length<2)list=list.concat(borrow(s));
+ Q.list=list.slice(0,2);if(!Q.list.length){st.rv.i=Math.min(REV.length-1,st.rv.i+1);st.rv.due=Date.now()+REV[st.rv.i]*DAY;xsave();return drawLesson(`مراجعة «${esc(nm(s))}»: أجبت عن كلّ أسئلة هذه المهارة في الصفّ، فلا تُعاد عليك أسئلة سابقة. ثبت إتقانك.`)}askQ()}
 function verifyNeed(s,st){const t=tagsOf(s),needT=Math.min(3,t.length),cov=t.filter(g=>(st.tags[g]||[0])[0]>0).length,ty=[...new Set(s.items.map(i=>i.t))].length,needTy=Math.min(2,ty);
  const miss=[];if(cov<needT)miss.push('tag');if(st.hi<(s.tgt||3))miss.push('lvl');if(st.types.length<needTy)miss.push('type');return miss}
-function pickItem(){const s=Q.s,st=sk(curL,s.id);let pool=s.items.filter(i=>!st.seen.includes(i.id));
+/* no repeats: every item a student has answered anywhere in the grade (practice, review, knowledge check) is never shown again */
+const GS=()=>{const x=X_();return x.gs||(x.gs=[])};const seenG=id=>GS().includes(id);const markG=id=>{if(!seenG(id))GS().push(id)};
+const RLS=/^(lang|read|listen|analyze|evaluate|lcomp|linf|leval)$/;
+function borrow(s){const t0=byId[curL],L0=LX[curL],tags=new Set(s.items.map(i=>i.g)),out=[];
+ Object.keys(LX).forEach(id=>{if(id==='KC'||id===curL||!LX[id].sk||!byId[id])return;const o=LX[id].sk.find(x=>x.id===s.id);if(!o||!o.items)return;
+  o.items.forEach(i=>{if(seenG(i.id))return;if(!RLS.test(s.id)&&!tags.has(i.g))return;out.push({...i,p:i.au?null:(i.p||LX[id].p),_from:id,_w:(byId[id].t===t0.t?0:1)})})});
+ return shuffle(out).sort((a,b)=>a._w-b._w)}
+function pickItem(){const s=Q.s,st=sk(curL,s.id);let pool=s.items.filter(i=>!st.seen.includes(i.id)&&!seenG(i.id));
+ if(!pool.length){pool=(Q.bor||(Q.bor=borrow(s))).filter(i=>!seenG(i.id)&&!st.seen.includes(i.id))}
  if(!pool.length)return null;
  if(Q.remTag){const p=pool.filter(i=>i.g===Q.remTag).sort((a,b)=>a.lv-b.lv);Q.remTag=null;if(p.length)return p[0]}
  if(st.pts>=mx(s)){const need_=verifyNeed(s,st);let p=pool;
   if(need_.includes('lvl'))p=p.filter(i=>i.lv>=(s.tgt||3));else if(need_.includes('tag'))p=p.filter(i=>!(st.tags[i.g]||[0])[0]);else if(need_.includes('type'))p=p.filter(i=>!st.types.includes(i.t));
-  if(p.length){Q.verify=need_;return shuffle(p)[0]}}
+  if(p.length){Q.verify=need_;return shuffle(p)[0]}Q.vfail=true;return null}
  const fresh=i=>!(st.tags[i.g]);
  for(const d of [0,1,-1,2,-2,3,-3,4,-4]){const p=pool.filter(i=>i.lv===st.lvl+d);if(p.length){const f=p.filter(fresh);return shuffle(f.length?f:p)[0]}}return pool[0]}
 function askQ(){let it;
@@ -270,9 +314,9 @@ function askQ(){let it;
  const side=it.t==='ev'?poemHTML(L.p,[],true):kc&&Q.K.p&&!it.au&&!it.p?poemHTML(Q.K.p,[]):passage(L,it);
  const head=kc?`الفحص المعرفيّ · ${esc(Q.K.name)} · ${Q.n+1}/${Q.K.n}`:Q.mode==='rev'?`مراجعة متباعدة · ${Q.i+1}/${Q.list.length}`:esc(nm(s)+' · '+(L.short||short(byId[curL])));
  $('lesson').innerHTML=`<div class="${kc?'kc':''}"><div class="lhead"><button class="ghost" data-lxhome="1">→ عجلة الدرس</button><span class="chip" style="background:${col(s)}">${esc(nm(s))}</span><strong>${head}</strong></div>
- <div class="qmeta"><span>المستوى ${it.lv}: ${LVN[it.lv]}</span><span>DOK ${it.dok}</span><span>بلوم: ${esc(it.bl)}</span><span>${TYN[it.t]}</span><span class="tg">${esc(it.g)}</span>${it.src==='h'?'<span>نمط هيكل الامتحان</span>':it.src==='k'?'<span>نمط كتاب الطالب</span>':''}</div>
+ ${kc?'':depthHTML(it)}<div class="qmeta"><span>المستوى ${it.lv}: ${LVN[it.lv]}</span><span>${TYN[it.t]}</span><span class="tg">${esc(it.g)}</span>${it.src==='h'?'<span>نمط هيكل الامتحان</span>':it.src==='k'?'<span>نمط كتاب الطالب</span>':''}</div>
  ${st?`<div class="pts5" title="نقاط الإتقان">${Array.from({length:mx(s)},(_,i)=>`<i class="${i<st.pts?'on':i===st.pts&&st.rec!==null?'rc':''} ${i===need(s)-1?'ps':''}"></i>`).join('')}<small>${st.pts}/${mx(s)} · الاجتياز ${need(s)}${st.rec!==null?' · استرداد: '+st.rec+'/2 إجابة متتالية':''}${Q.verify?' · سؤال تحقّق':''}</small></div>`:''}
- ${Q.verify?`<div class="banner blue"><p>بلغت الرصيد الكامل. هذا سؤال تحقّق قبل إعلان الإتقان: ${Q.verify.includes('lvl')?'مستوى أعمق':Q.verify.includes('tag')?'مهارة دقيقة لم تُقَس بعد':'نوع سؤال مختلف'}.</p></div>`:''}
+ ${it._from?`<div class="banner"><p>سؤال إضافيّ جديد للمهارة نفسها من درس «${esc((LX[it._from].short)||short(byId[it._from]))}»، حتّى لا يتكرّر عليك سؤال سابق.</p></div>`:''}${Q.verify?`<div class="banner blue"><p>بلغت الرصيد الكامل. هذا سؤال تحقّق قبل إعلان الإتقان: ${Q.verify.includes('lvl')?'مستوى أعمق':Q.verify.includes('tag')?'مهارة دقيقة لم تُقَس بعد':'نوع سؤال مختلف'}.</p></div>`:''}
  <div class="qgrid ${side?'two':''}">${side?`<div>${side}</div>`:''}<div>
  ${it.s?`<div class="q">${fmt(it.s)}</div>`:''}<p class="ask">${esc(it.q)}</p><div id="xans">${ansHTML(it)}</div>
  <div class="acts"><button class="go" id="xchk" disabled>${kc?'التالي':'تحقّق'}</button>${kc?'<button class="ghost" id="xidk">لا أعرف</button>':`${it.h?'<button class="ghost" id="xhint">تلميح (لا تُحتسب نقطة)</button>':''}`}</div>
@@ -306,11 +350,11 @@ function markAns(){const it=Q.it,bs=[...document.querySelectorAll('#xans .opt')]
 function picked(){const it=Q.it;if(it.t==='mc'||it.t==='tf2')return Q.opts[Q.ans].t;if(it.t==='tf')return(Q.tf?'صواب':'خطأ')+'، '+Q.reasons[Q.tr].t;if(it.t==='ev')return'البيت '+(Q.ans+1);if(it.t==='ms')return[...Q.ms].map(i=>Q.opts[i].t).join('، ');return'ترتيبك أو مطابقتك'}
 
 function xcheck(idk){const it=Q.it;if(Q.state==='ask'&&!idk&&$('xchk')&&$('xchk').disabled)return;
- if(Q.mode==='kc'){const ok=!idk&&grade_();Q.n++;if(ok)Q.ok++;const tg=Q.tags[it.g]||(Q.tags[it.g]=[0,0]);tg[1]++;if(ok)tg[0]++;Q.lvl=ok?Math.min(5,Q.lvl+1):Math.max(1,Q.lvl-1);Q.hist.push(Q.lvl);logEv('kcq:'+Q.br,it.id,ok);askQ();return}
+ if(Q.mode==='kc'){markG(it.id);const ok=!idk&&grade_();Q.n++;if(ok)Q.ok++;const tg=Q.tags[it.g]||(Q.tags[it.g]=[0,0]);tg[1]++;if(ok)tg[0]++;Q.lvl=ok?Math.min(5,Q.lvl+1):Math.max(1,Q.lvl-1);Q.hist.push(Q.lvl);logEv('kcq:'+Q.br,it.id,ok);askQ();return}
  if(Q.state==='next'){askQ();return}if(Q.state==='skill'){return skillDone()}
  const ok=grade_(),s=Q.s,st=sk(curL,s.id),fb=$('xfb');markAns();Q.state='next';
- if(Q.mode==='rev'){st.rvSeen=[...(st.rvSeen||[]),it.id];if(ok)Q.ok++;logEv('rev:'+s.id,curL,ok);xsave();fb.innerHTML=feedback(ok,it,s,false);Q.i++;$('xchk').textContent='التالي';return}
- st.n++;st.seen.push(it.id);const tg=st.tags[it.g]||(st.tags[it.g]=[0,0]);tg[1]++;
+ if(Q.mode==='rev'){markG(it.id);st.rvSeen=[...(st.rvSeen||[]),it.id];if(ok)Q.ok++;logEv('rev:'+s.id,curL,ok);xsave();fb.innerHTML=feedback(ok,it,s,false);Q.i++;$('xchk').textContent='التالي';return}
+ st.n++;st.seen.push(it.id);markG(it.id);const tg=st.tags[it.g]||(st.tags[it.g]=[0,0]);tg[1]++;
  const indep=ok&&!Q.hint;let note='';
  if(ok){st.ok++;tg[0]++;if(indep){if(!st.types.includes(it.t))st.types.push(it.t);st.hi=Math.max(st.hi,it.lv);
    if(st.rec!==null){st.rec++;if(st.rec>=2){st.pts=Math.min(mx(s),st.pts+1);st.rec=null;note='استرددت النقطة: +1.'}else note='إجابة صحيحة أولى في الاسترداد؛ تحتاج إلى أخرى متتالية دون مساعدة.'}
@@ -332,15 +376,15 @@ function feedback(ok,it,s,rep,note){if(ok)return`<div class="fbx" style="border-
  ${it.au?`<p style="margin:6px 0 0"><button class="ghost sm" data-show="${it.au}">دعم: إظهار نصّ المقطع</button></p>`:''}
  <p style="margin:6px 0 0;font-size:13px;color:var(--mute)">${rep?'السؤال التالي من المهارة الدقيقة نفسها وبمستوى أسهل.':'السؤال التالي جديد ويقيس المهارة نفسها.'}</p></div>`}
 function endPool(){const s=Q.s,st=sk(curL,s.id);
- if(st.pts>=mx(s)-1&&acc(st)>=70&&!verifyNeed(s,st).length){st.done=true;st.ever=true;st.rv={i:0,due:Date.now()+DAY};xsave();return skillDone()}
- st.seen=[];xsave();
- $('lesson').innerHTML=`<div class="done"><span class="chip" style="background:${col(s)}">${esc(nm(s))}</span><h1 style="margin-top:14px">انتهت جولة أسئلة المهارة</h1><p class="sub">رصيدك ${st.pts}/${mx(s)} بدقّة ${acc(st)}%. ${st.ever?'اجتزت المهارة (70%)، ولم يكتمل الإتقان بعد.':'لم تبلغ 70% بعد.'} راجع الشرح المصغّر ثمّ ابدأ جولة جديدة: تعود الأسئلة بخيارات مرتّبة ترتيبًا مختلفًا، ويبقى رصيدك كما هو.</p><button class="go" data-lxs="${s.id}">جولة جديدة</button> <button class="ghost" data-lxhome="1">عجلة الدرس</button></div>`}
+ if((st.pts>=mx(s)&&Q.vfail)||(st.pts>=mx(s)-1&&acc(st)>=70&&!verifyNeed(s,st).length)){st.done=true;st.ever=true;st.rv={i:0,due:Date.now()+DAY};xsave();return skillDone()}
+ xsave();logEv('bank-out:'+s.id,curL,false);
+ $('lesson').innerHTML=`<div class="done"><span class="chip" style="background:${col(s)}">${esc(nm(s))}</span><h1 style="margin-top:14px">أجبتَ عن كلّ أسئلة هذه المهارة</h1><p class="sub">رصيدك ${st.pts}/${mx(s)} بدقّة ${acc(st)}%. ${st.ever?'اجتزت المهارة (70%)، ولم يكتمل الإتقان بعد.':'لم تبلغ 70% بعد.'} لا تُعاد عليك أيّ أسئلة سبق أن أجبت عنها، فأُبلغ المعلّم ليتابعك بمهمّة علاجيّة. راجع الشرح المصغّر في التغذية الراجعة.</p><button class="ghost" data-lxhome="1">عجلة الدرس</button></div>`}
 function skillDone(){const id=curL,L=LX[id],s=Q.s,k=s.id,st=sk(id,k),b=X_().base[s.br];lessonCheck();
  const opened=L.sk.filter(x=>preOf(id,x.id).includes(k)&&unlocked(id,x.id)&&!sk(id,x.id).ever);
  $('lesson').innerHTML=`<div class="done"><span class="chip" style="background:${col(s)}">${esc(nm(s))}</span><h1 style="margin-top:14px">أتقنتَ «${esc(nm(s))}»</h1><p class="sub">${st.pts}/${mx(s)} نقاط بدقّة ${acc(st)}% في ${st.n} سؤالًا، وبلغت المستوى ${st.lvl} (${LVN[st.lvl]})${b&&b.lvl?'، وخطّ الأساس كان '+b.lvl:''}. غطّيت ${coverage(id,k).join(' من ')} مهارات دقيقة. موعد أوّل مراجعة: بعد يوم.</p>${opened.length?`<p><strong>مفتوح لك:</strong> ${opened.map(x=>esc(nm(x))).join('، ')}</p>`:''}${opened.map(x=>`<button class="go" data-lxs="${x.id}">ابدأ ${esc(nm(x))}</button> `).join('')}<button class="ghost" data-lxhome="1">عجلة الدرس</button></div>`}
 function reviewDone(){const s=Q.s,st=sk(curL,s.id);let msg;
  if(Q.ok===Q.list.length){st.rv.i=Math.min(REV.length-1,st.rv.i+1);st.rv.due=Date.now()+REV[st.rv.i]*DAY;msg=`ثبت إتقانك. المراجعة القادمة بعد ${REV[st.rv.i]} يومًا.`}
- else{st.done=false;st.pts=Math.max(need(s),mx(s)-2);st.rec=null;st.seen=[];msg='ظهر تراجع، فعادت المهارة إلى التدريب. خطّ الأساس لم يتغيّر.'}
+ else{st.done=false;st.pts=Math.max(need(s),mx(s)-2);st.rec=null;msg='ظهر تراجع، فعادت المهارة إلى التدريب. خطّ الأساس لم يتغيّر.'}
  xsave();drawLesson(`مراجعة «${esc(nm(s))}»: ${msg}`)}
 function lessonCheck(){const t=byId[curL],L=LX[curL];if(L.sk.every(s=>sk(curL,s.id).ever)&&t.st==='r'){t.st='l';t.pts=0;U.since++;save();logEv('learned',t.id,true)}}
 
@@ -444,5 +488,5 @@ document.addEventListener('click',e=>{const g=s=>e.target.closest&&e.target.clos
 },true);
 document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('#lesson')){if(e.target.dataset.mt!=null&&Q)ready_();if(e.target.dataset.xrub!=null)spReady()}});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('#lesson .lxs,#lesson [data-ln]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
-window.LXdebug={state:()=>X_(),KC:()=>KC,reset:()=>{U.lx={base:{},les:{}};xsave()},due:(id,k)=>{const st=sk(id,k);if(st.rv)st.rv.due=0;xsave()}};
+window.LXdebug={state:()=>X_(),KC:()=>KC,AU:()=>AU,reset:()=>{U.lx={base:{},les:{}};xsave()},due:(id,k)=>{const st=sk(id,k);if(st.rv)st.rv.due=0;xsave()}};
 })();

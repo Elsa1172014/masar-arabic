@@ -117,13 +117,16 @@ function drawSide(){
 let voice=null;
 function pickVoice(){try{const vs=speechSynthesis.getVoices();voice=vs.find(v=>/^ar/i.test(v.lang))||null}catch(e){}}
 try{speechSynthesis.onvoiceschanged=pickVoice;pickVoice()}catch(e){}
-function say(k){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(AU[k].x);u.lang=voice?voice.lang:'ar-SA';if(voice)u.voice=voice;u.rate=.9;speechSynthesis.speak(u)}catch(e){const n=document.querySelector('[data-tx="'+k+'"]');if(n)n.hidden=false}}
+/* browser voice: speak sentence by sentence (long utterances get cut off in Chrome), clean markup, prefer a natural Saudi (فصحى) voice */
+const ttsText=x=>String(x).replace(/﴿[0-9٠-٩]+﴾/g,'').replace(/\[\[|\]\]/g,'').replace(/[«»"“”()﴿﴾\[\]]/g,'').replace(/\s*\.\.\.\s*/g,'، ').replace(/[-–—]/g,'، ').replace(/\s{2,}/g,' ').trim();
+function say(k){try{speechSynthesis.cancel();const v=arVoice()||voice,parts=ttsText(AU[k].x).split(/(?<=[.؟!؛:])\s+|\n+/).filter(z=>z.trim());
+ parts.forEach(z=>{const u=new SpeechSynthesisUtterance(z);u.lang=v?v.lang:'ar-SA';if(v)u.voice=v;u.rate=.85;u.pitch=1;speechSynthesis.speak(u)})}catch(e){const n=document.querySelector('[data-tx="'+k+'"]');if(n)n.hidden=false}}
 function stopSay(){try{speechSynthesis.cancel()}catch(e){}document.querySelectorAll('audio').forEach(a=>{try{if(!a.paused)a.pause()}catch(e){}})}
 const AUC={};
 async function auUrl(k){const key='g'+GRADE+'-'+k;if(AUC[key])return AUC[key];
  const r=await fetch(SB_URL+'/functions/v1/masar-tts',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},body:JSON.stringify({key})});const j=await r.json();if(!j.url)throw new Error(j.error||'tts');AUC[key+':by']=j.by;return AUC[key]=j.url}
 const ttsOK=()=>{try{return'speechSynthesis' in window}catch(e){return false}};
-const arVoice=()=>{try{const vs=speechSynthesis.getVoices().filter(v=>/^ar/i.test(v.lang));return vs.find(v=>/natural|online|neural/i.test(v.name))||vs[0]||null}catch(e){return null}};
+const arVoice=()=>{try{const vs=speechSynthesis.getVoices().filter(v=>/^ar/i.test(v.lang)),nat=v=>/natural|online|neural|premium|enhanced/i.test(v.name),sa=v=>/SA/i.test(v.lang)||/Saudi|Hamed|Zariyah/i.test(v.name);return vs.find(v=>nat(v)&&sa(v))||vs.find(nat)||vs.find(sa)||vs.find(v=>/google/i.test(v.name))||vs[0]||null}catch(e){return null}};
 function browserSay(k,st){const v=arVoice();if(!v){if(st)st.innerHTML='تعذّر تحميل المقطع، ولا يوجد صوت عربي في هذا المتصفّح. جرّب لاحقًا أو افتح المنصّة في <b>Microsoft Edge</b>.';return}if(st)st.textContent='';voice=v;say(k)}
 async function playAU(k,btn){const box=btn.closest('.aud'),au=box&&box.querySelector('audio.aup'),st=box&&box.querySelector('.austat');if(!au){browserSay(k,st);return}
  if(au.getAttribute('src')){au.currentTime=0;au.play().catch(()=>{});return}
