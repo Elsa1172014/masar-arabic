@@ -100,7 +100,7 @@ function auto(t){const obj=t.items.filter(i=>!i.k),ess=t.items.filter(i=>i.k),ty
  return{p:[].concat(t.intro.p||[]).find(k=>P[k])||null,auto:true,sk,pre,w}}
 T.forEach(t=>{if(!LX[t.id])LX[t.id]=auto(t)});
 /* hand-written enrichment (window.LXA[lessonId][skillId] = [items in native format]) merged into auto lessons */
-const ORD=['lang','read','listen','analyze','evaluate','speak','rule','apply','parse','concept','effect','use','lcomp','linf','leval','skl','perf','feat','wan','write'];
+const ORD=['lang','read','listen','analyze','evaluate','speak','rule','concept','apply','parse','effect','use','lcomp','linf','leval','skl','perf','feat','wan','write'];
 Object.entries(window.LXA||{}).forEach(([id,ex])=>{const L=LX[id];if(!L||!L.auto)return;
  Object.entries(ex).forEach(([k,arr])=>{let s=L.sk.find(x=>x.id===k);if(!s){s={id:k,br:k==='lang'?'lang':/rule|apply|parse/.test(k)&&L.sk.some(x=>x.br==='nahw')?'nahw':/concept|effect/.test(k)?'lang':'rl'};L.sk.push(s)}
   s.items=(s.items||[]).concat(arr.map((it,n)=>({p:L.p,k:EK_[k]||'استدلال',dok:DOK[it.lv],bl:BL(k,it.lv),h:'',...it,id:id+'-x'+k+n})));
