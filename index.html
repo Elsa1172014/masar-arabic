@@ -3616,7 +3616,7 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 window.LXdebug={state:()=>X_(),KC:()=>KC,AU:()=>AU,reset:()=>{U.lx={base:{},les:{}};xsave()},due:(id,k)=>{const st=sk(id,k);if(st.rv)st.rv.due=0;xsave()}};
 })();
 /* ===================== teacher ===================== */
-const NAMES=['مريم الكعبي','أحمد المنصوري','فاطمة الشامسي','خالد النعيمي','عائشة الظاهري','سعيد المزروعي','نورة الهاشمي','عبدالله السويدي','حصة البلوشي','محمد الحمادي','شمّا المهيري','راشد الكتبي','لطيفة العامري','سلطان الفلاسي','موزة الرميثي','حمدان القبيسي','علياء النقبي','يوسف الجنيبي','ميثاء الشحي','عمر الدرعي','روضة المرر','ماجد الزعابي','سارة العلي','حمد الكندي'];
+const NAMES=Array.from({length:24},(_,i)=>'طالب تجريبي '+String(i+1).padStart(2,'0'));
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const CLASS=(()=>{const r=mulberry(2026);return NAMES.map((n,i)=>{const a=.25+r()*.7,st={},stuck={};
  T.forEach(t=>{if(t.pre.some(p=>st[p]==='r')){st[t.id]='r';return}const p=a*{T1:1.15,T2:.75,T3:.35}[t.t],x=r();st[t.id]=x<p*.65?'m':x<p?'l':'r'});
@@ -3627,9 +3627,9 @@ function meRow(){const st=Object.fromEntries(T.map(t=>[t.id,t.st])),stuck={};U.l
 let roster=()=>[meRow(),...CLASS];
 const prog=s=>T.filter(t=>s.st[t.id]!=='r').length/T.length;
 const alerts=s=>{const a=[];const sk=Object.values(s.stuck).reduce((x,y)=>x+y,0);if(sk>=3)a.push(['تعثّر متكرّر','']);if(s.last>=7&&s.last<99)a.push(['انقطاع '+s.last+' أيام','w']);if(prog(s)<.18)a.push(['تقدّم بطيء','w']);if(s.trend<0)a.push(['تراجع في التعلّم','']);return a};
-const SIMSUB=[{id:1,who:'sim',name:'مريم الكعبي',skill:'w3',prompt:'اكتب مقالًا إقناعيًّا بعنوان «لماذا يجب أن أكون مبتكرًا؟»',text:'الابتكار ليس رفاهية بل ضرورة. أولًا، العالم يتغيّر بسرعة، والوظائف التي نعرفها اليوم قد تختفي غدًا، فمن لا يبتكر يتأخّر. ثانيًا، الابتكار يحلّ مشكلات مجتمعنا، فمثلًا صمّم طلاب في مدرستنا نظامًا لتوفير المياه في الحديقة. وقد يقول بعضهم إنّ الابتكار للموهوبين فقط، لكنّه مهارة تنمو بالتدريب. لذلك سأبدأ بسؤال واحد كلّ يوم: كيف يمكن أن يكون هذا أفضل؟',self:[1,1,1,0,1],t:Date.now()-36e5*5,status:'pending'},
-{id:2,who:'sim',name:'سلطان الفلاسي',skill:'r7',prompt:'اكتب فقرة تحليلية عن الصورة الشعرية في بيت البحتري.',text:'في البيت صورة جميلة للربيع، الشاعر يقول إنّ الربيع يضحك. هذا تشبيه للربيع بالإنسان. الصورة تجعلنا نحبّ الربيع.',self:[1,1,1,1],t:Date.now()-36e5*20,status:'pending'},
-{id:3,who:'sim',name:'لطيفة العامري',skill:'p4',prompt:'اكتب نصّ حديث بعنوان «بعد عشر سنوات من أنا؟»',text:'أُغمض عينيّ فأرى نفسي بعد عشر سنوات مهندسة طاقة متجدّدة، أقف أمام حقل من الألواح الشمسية في صحرائنا. لن يأتي هذا الحلم وحده؛ لذلك سأبدأ اليوم بثلاث خطوات: أن أتفوّق في الرياضيات والفيزياء، وأن أشارك في نادي الروبوت، وأن أقرأ كلّ شهر كتابًا عن الطاقة. قد أتعثّر، لكنّني تعلّمت أنّ الطريق يصنعه من يمشي فيه.',self:[1,1,1,1,0],t:Date.now()-36e5*30,status:'pending'}];
+const SIMSUB=[{id:1,who:'sim',name:'طالب تجريبي 01',skill:'w3',prompt:'اكتب مقالًا إقناعيًّا بعنوان «لماذا يجب أن أكون مبتكرًا؟»',text:'الابتكار ليس رفاهية بل ضرورة. أولًا، العالم يتغيّر بسرعة، والوظائف التي نعرفها اليوم قد تختفي غدًا، فمن لا يبتكر يتأخّر. ثانيًا، الابتكار يحلّ مشكلات مجتمعنا، فمثلًا صمّم طلاب في مدرستنا نظامًا لتوفير المياه في الحديقة. وقد يقول بعضهم إنّ الابتكار للموهوبين فقط، لكنّه مهارة تنمو بالتدريب. لذلك سأبدأ بسؤال واحد كلّ يوم: كيف يمكن أن يكون هذا أفضل؟',self:[1,1,1,0,1],t:Date.now()-36e5*5,status:'pending'},
+{id:2,who:'sim',name:'طالب تجريبي 14',skill:'r7',prompt:'اكتب فقرة تحليلية عن الصورة الشعرية في بيت البحتري.',text:'في البيت صورة جميلة للربيع، الشاعر يقول إنّ الربيع يضحك. هذا تشبيه للربيع بالإنسان. الصورة تجعلنا نحبّ الربيع.',self:[1,1,1,1],t:Date.now()-36e5*20,status:'pending'},
+{id:3,who:'sim',name:'طالب تجريبي 13',skill:'p4',prompt:'اكتب نصّ حديث بعنوان «بعد عشر سنوات من أنا؟»',text:'أُغمض عينيّ فأرى نفسي بعد عشر سنوات مهندسة طاقة متجدّدة، أقف أمام حقل من الألواح الشمسية في صحرائنا. لن يأتي هذا الحلم وحده؛ لذلك سأبدأ اليوم بثلاث خطوات: أن أتفوّق في الرياضيات والفيزياء، وأن أشارك في نادي الروبوت، وأن أقرأ كلّ شهر كتابًا عن الطاقة. قد أتعثّر، لكنّني تعلّمت أنّ الطريق يصنعه من يمشي فيه.',self:[1,1,1,1,0],t:Date.now()-36e5*30,status:'pending'}];
 function allSubs(){const local=subs();const simState=store.get('masar.ar.v2.simsubs')||{};return[...local,...SIMSUB.map(s=>({...s,...(simState[s.id]||{})}))]}
 let TSUB=ro=>glabel(GRADE).join(' · ')+' · 2026-27 · '+ro.length+' طالبًا (صفّ تجريبي ببيانات محاكاة، والصفّ الأوّل هو تقدّمك الفعلي على هذا الجهاز)';
 let tSort='prog',tOpen=-1,exG=GRADE;
@@ -3826,18 +3826,20 @@ async function loadClassData(){RO=[];RSUBS=[];ASG=[];if(!curCls)return;store.set
   return{n:(e.masar_profiles&&e.masar_profiles.full_name)||'طالب',un:e.masar_profiles&&e.masar_profiles.username,sid:e.student_id,st,stuck,last:lt?Math.floor((Date.now()-lt)/864e5):99,hrs:+(log.length*.6/60).toFixed(1),trend:b.length>=10&&r(a)<r(b)-.2?-1:1,placed:!!d.placed}});
  const nm=Object.fromEntries(RO.map(s=>[s.sid,s.n]));
  RSUBS=(sv||[]).map(r=>({...r.data,id:r.local_id,who:r.student_id,name:nm[r.student_id]||'',status:r.status,fb:r.fb||'',t:r.data.t||Date.parse(r.created_at)}))}
-const _roster=roster;roster=()=>cloudT()?RO.slice():_roster();
-const _allSubs=allSubs;allSubs=function(){return cloudT()?RSUBS.slice():_allSubs()};
-const _grade=grade;grade=async function(sid,status){if(!cloudT())return _grade(sid,status);const i=sid.indexOf(':'),who=sid.slice(0,i),id=sid.slice(i+1),fb=($('fb'+id)||{}).value||'';
+let DEMO_T=false;const liveT=()=>cloudT()&&!DEMO_T;
+const _roster=roster;roster=()=>liveT()?RO.slice():_roster();
+const _allSubs=allSubs;allSubs=function(){return liveT()?RSUBS.slice():_allSubs()};
+const _grade=grade;grade=async function(sid,status){if(!liveT())return _grade(sid,status);const i=sid.indexOf(':'),who=sid.slice(0,i),id=sid.slice(i+1),fb=($('fb'+id)||{}).value||'';
  const{error}=await sb.from('masar_submissions').update({status,fb,seen:false}).eq('student_id',who).eq('local_id',id);
  if(!error){const s=RSUBS.find(x=>x.who===who&&String(x.id)===id);if(s){s.status=status;s.fb=fb}}drawTeach()};
-const _TSUB=TSUB;TSUB=ro=>cloudT()&&curCls?`${esc(curCls.name)} · ${glabel(curCls.grade)[0]} · ${glabel(curCls.grade)[1]} · ${ro.length} طالبًا`:_TSUB(ro);
+const _TSUB=TSUB;TSUB=ro=>liveT()&&curCls?`${esc(curCls.name)} · ${glabel(curCls.grade)[0]} · ${glabel(curCls.grade)[1]} · ${ro.length} طالبًا`:_TSUB(ro);
 function classBar(){const c=curCls;
- return`<div class="card clsbar"><div class="clshead"><div><span class="sub" style="margin:0">صفوفي</span><div class="pills" style="margin:6px 0 0">${CLS.map(x=>`<button data-cls="${x.id}" class="${c&&x.id===c.id?'on':''}">${esc(x.name)}</button>`).join('')}<button data-newcls="1">+ صفّ جديد</button></div></div>
+ return`<div class="card clsbar"><div class="clshead"><div><span class="sub" style="margin:0">صفوفي</span><div class="pills" style="margin:6px 0 0">${CLS.map(x=>`<button data-cls="${x.id}" class="${c&&x.id===c.id?'on':''}">${esc(x.name)}</button>`).join('')}<button data-newcls="1">+ صفّ جديد</button><button data-demot="1">صفّ تجريبي</button></div></div>
  ${c?`<div class="code"><span>رمز الصف للطلاب</span><strong dir="ltr">${esc(c.code)}</strong><button class="ghost sm" data-copy="${esc(c.code)}">نسخ</button></div>`:''}</div>
  ${newCls||!c?`<form data-af="newcls" class="row3"><h2>${c?'صفّ جديد':'أنشئ صفّك الأوّل'}</h2>${fld('a_cn','اسم الصف','text','placeholder="العاشر - شعبة أ" required')}<label class="fld"><span>الصف</span><select id="a_cg">${[6,7,8,9,10,11,12].map(g=>`<option value="${g}" ${g===10?'selected':''}>${glabel(g)[0]} · ${glabel(g)[1]}</option>`).join('')}</select></label><label class="fld"><span>المنهج</span><select id="a_cc"><option value="moe">المنهج الوزاري</option><option value="uk">المنهج البريطاني</option></select></label><button class="go sm">إنشاء الصف</button></form>`:''}
  ${c&&RO.length?`<details><summary>الطلاب المسجّلون (${RO.length})</summary><table class="tbl"><tbody>${RO.map(s=>`<tr><td>${esc(s.n)}</td><td dir="ltr" style="color:var(--mute)">${esc(s.un||'')}</td><td>${s.placed?'أنهى تقييم البداية':'لم يبدأ بعد'}</td><td><button class="ghost sm" data-drop="${s.sid}">إزالة من الصف</button></td></tr>`).join('')}</tbody></table></details>`:''}</div>`}
 const _drawTeach=drawTeach;drawTeach=function(){if(!cloudT()){_drawTeach();return}
+ if(DEMO_T){_drawTeach();$('teach').insertAdjacentHTML('afterbegin',`<div class="banner"><p><strong>صفّ تجريبي:</strong> 24 طالبًا وهميًّا ببيانات محاكاة لتجربة اللوحة. لا يُحفظ شيء ولا يمسّ صفوفك الحقيقية.</p><button class="ghost sm" data-demot="0">العودة إلى صفوفي</button></div>`);const h1=$('teach').querySelector('h1');if(h1)$('teach').prepend(h1);return}
  if(!curCls){$('teach').innerHTML=`<h1>لوحة المعلّم</h1>`+classBar();return}
  if(!RO.length){$('teach').innerHTML=`<h1>لوحة المعلّم</h1>`+classBar()+`<div class="card"><h2>لا يوجد طلاب بعد</h2><p>أعطِ طلابك رمز الصف <strong dir="ltr">${esc(curCls.code)}</strong>. يفتح الطالب المنصّة، ويختار «سجّل برمز الصف من معلّمك»، ثم ينشئ حسابه، فيظهر هنا مباشرة ويبدأ بتقييم البداية.</p>${curCls.grade!==GRADE?`<p class="banner">محتوى ${glabel(curCls.grade)[0]} قيد الإعداد؛ الصفوف الجاهزة الآن: ${READY.map(g=>glabel(g)[0]).join('، ')}.</p>`:''}<p><button class="ghost sm" data-refresh="1">تحديث</button></p></div>`;return}
  _drawTeach();const t=$('teach');t.insertAdjacentHTML('afterbegin',classBar()); const h1=t.querySelector('h1');if(h1)t.prepend(h1)};
@@ -3862,6 +3864,7 @@ document.addEventListener('click',async e=>{const g=s=>e.target.closest(s);let b
  if(b=g('[data-enter]')){await enterClass(CLS[+b.dataset.enter]);return}
  if(b=g('[data-cls]')){curCls=CLS.find(c=>c.id===b.dataset.cls);newCls=false;tOpen=-1;if(curCls.grade!==GRADE&&READY.includes(curCls.grade)){store.set(CK,curCls.id);goGrade(curCls.grade);return}await loadClassData();drawTeach();hdr();return}
  if(g('[data-newcls]')){newCls=!newCls;drawTeach();return}
+ if(b=g('[data-demot]')){DEMO_T=b.dataset.demot==='1';tOpen=-1;drawTeach();return}
  if(g('[data-refresh]')){await loadClassData();drawTeach();return}
  if(b=g('[data-copy]')){try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='نُسخ'}catch(x){}return}
  if(b=g('[data-drop]')){const s=RO.find(x=>x.sid===b.dataset.drop);if(!s)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='تأكيد الإزالة؟';return}

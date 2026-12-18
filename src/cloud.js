@@ -84,18 +84,20 @@ async function loadClassData(){RO=[];RSUBS=[];ASG=[];if(!curCls)return;store.set
   return{n:(e.masar_profiles&&e.masar_profiles.full_name)||'طالب',un:e.masar_profiles&&e.masar_profiles.username,sid:e.student_id,st,stuck,last:lt?Math.floor((Date.now()-lt)/864e5):99,hrs:+(log.length*.6/60).toFixed(1),trend:b.length>=10&&r(a)<r(b)-.2?-1:1,placed:!!d.placed}});
  const nm=Object.fromEntries(RO.map(s=>[s.sid,s.n]));
  RSUBS=(sv||[]).map(r=>({...r.data,id:r.local_id,who:r.student_id,name:nm[r.student_id]||'',status:r.status,fb:r.fb||'',t:r.data.t||Date.parse(r.created_at)}))}
-const _roster=roster;roster=()=>cloudT()?RO.slice():_roster();
-const _allSubs=allSubs;allSubs=function(){return cloudT()?RSUBS.slice():_allSubs()};
-const _grade=grade;grade=async function(sid,status){if(!cloudT())return _grade(sid,status);const i=sid.indexOf(':'),who=sid.slice(0,i),id=sid.slice(i+1),fb=($('fb'+id)||{}).value||'';
+let DEMO_T=false;const liveT=()=>cloudT()&&!DEMO_T;
+const _roster=roster;roster=()=>liveT()?RO.slice():_roster();
+const _allSubs=allSubs;allSubs=function(){return liveT()?RSUBS.slice():_allSubs()};
+const _grade=grade;grade=async function(sid,status){if(!liveT())return _grade(sid,status);const i=sid.indexOf(':'),who=sid.slice(0,i),id=sid.slice(i+1),fb=($('fb'+id)||{}).value||'';
  const{error}=await sb.from('masar_submissions').update({status,fb,seen:false}).eq('student_id',who).eq('local_id',id);
  if(!error){const s=RSUBS.find(x=>x.who===who&&String(x.id)===id);if(s){s.status=status;s.fb=fb}}drawTeach()};
-const _TSUB=TSUB;TSUB=ro=>cloudT()&&curCls?`${esc(curCls.name)} · ${glabel(curCls.grade)[0]} · ${glabel(curCls.grade)[1]} · ${ro.length} طالبًا`:_TSUB(ro);
+const _TSUB=TSUB;TSUB=ro=>liveT()&&curCls?`${esc(curCls.name)} · ${glabel(curCls.grade)[0]} · ${glabel(curCls.grade)[1]} · ${ro.length} طالبًا`:_TSUB(ro);
 function classBar(){const c=curCls;
- return`<div class="card clsbar"><div class="clshead"><div><span class="sub" style="margin:0">صفوفي</span><div class="pills" style="margin:6px 0 0">${CLS.map(x=>`<button data-cls="${x.id}" class="${c&&x.id===c.id?'on':''}">${esc(x.name)}</button>`).join('')}<button data-newcls="1">+ صفّ جديد</button></div></div>
+ return`<div class="card clsbar"><div class="clshead"><div><span class="sub" style="margin:0">صفوفي</span><div class="pills" style="margin:6px 0 0">${CLS.map(x=>`<button data-cls="${x.id}" class="${c&&x.id===c.id?'on':''}">${esc(x.name)}</button>`).join('')}<button data-newcls="1">+ صفّ جديد</button><button data-demot="1">صفّ تجريبي</button></div></div>
  ${c?`<div class="code"><span>رمز الصف للطلاب</span><strong dir="ltr">${esc(c.code)}</strong><button class="ghost sm" data-copy="${esc(c.code)}">نسخ</button></div>`:''}</div>
  ${newCls||!c?`<form data-af="newcls" class="row3"><h2>${c?'صفّ جديد':'أنشئ صفّك الأوّل'}</h2>${fld('a_cn','اسم الصف','text','placeholder="العاشر - شعبة أ" required')}<label class="fld"><span>الصف</span><select id="a_cg">${[6,7,8,9,10,11,12].map(g=>`<option value="${g}" ${g===10?'selected':''}>${glabel(g)[0]} · ${glabel(g)[1]}</option>`).join('')}</select></label><label class="fld"><span>المنهج</span><select id="a_cc"><option value="moe">المنهج الوزاري</option><option value="uk">المنهج البريطاني</option></select></label><button class="go sm">إنشاء الصف</button></form>`:''}
  ${c&&RO.length?`<details><summary>الطلاب المسجّلون (${RO.length})</summary><table class="tbl"><tbody>${RO.map(s=>`<tr><td>${esc(s.n)}</td><td dir="ltr" style="color:var(--mute)">${esc(s.un||'')}</td><td>${s.placed?'أنهى تقييم البداية':'لم يبدأ بعد'}</td><td><button class="ghost sm" data-drop="${s.sid}">إزالة من الصف</button></td></tr>`).join('')}</tbody></table></details>`:''}</div>`}
 const _drawTeach=drawTeach;drawTeach=function(){if(!cloudT()){_drawTeach();return}
+ if(DEMO_T){_drawTeach();$('teach').insertAdjacentHTML('afterbegin',`<div class="banner"><p><strong>صفّ تجريبي:</strong> 24 طالبًا وهميًّا ببيانات محاكاة لتجربة اللوحة. لا يُحفظ شيء ولا يمسّ صفوفك الحقيقية.</p><button class="ghost sm" data-demot="0">العودة إلى صفوفي</button></div>`);const h1=$('teach').querySelector('h1');if(h1)$('teach').prepend(h1);return}
  if(!curCls){$('teach').innerHTML=`<h1>لوحة المعلّم</h1>`+classBar();return}
  if(!RO.length){$('teach').innerHTML=`<h1>لوحة المعلّم</h1>`+classBar()+`<div class="card"><h2>لا يوجد طلاب بعد</h2><p>أعطِ طلابك رمز الصف <strong dir="ltr">${esc(curCls.code)}</strong>. يفتح الطالب المنصّة، ويختار «سجّل برمز الصف من معلّمك»، ثم ينشئ حسابه، فيظهر هنا مباشرة ويبدأ بتقييم البداية.</p>${curCls.grade!==GRADE?`<p class="banner">محتوى ${glabel(curCls.grade)[0]} قيد الإعداد؛ الصفوف الجاهزة الآن: ${READY.map(g=>glabel(g)[0]).join('، ')}.</p>`:''}<p><button class="ghost sm" data-refresh="1">تحديث</button></p></div>`;return}
  _drawTeach();const t=$('teach');t.insertAdjacentHTML('afterbegin',classBar()); const h1=t.querySelector('h1');if(h1)t.prepend(h1)};
@@ -120,6 +122,7 @@ document.addEventListener('click',async e=>{const g=s=>e.target.closest(s);let b
  if(b=g('[data-enter]')){await enterClass(CLS[+b.dataset.enter]);return}
  if(b=g('[data-cls]')){curCls=CLS.find(c=>c.id===b.dataset.cls);newCls=false;tOpen=-1;if(curCls.grade!==GRADE&&READY.includes(curCls.grade)){store.set(CK,curCls.id);goGrade(curCls.grade);return}await loadClassData();drawTeach();hdr();return}
  if(g('[data-newcls]')){newCls=!newCls;drawTeach();return}
+ if(b=g('[data-demot]')){DEMO_T=b.dataset.demot==='1';tOpen=-1;drawTeach();return}
  if(g('[data-refresh]')){await loadClassData();drawTeach();return}
  if(b=g('[data-copy]')){try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='نُسخ'}catch(x){}return}
  if(b=g('[data-drop]')){const s=RO.find(x=>x.sid===b.dataset.drop);if(!s)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='تأكيد الإزالة؟';return}
