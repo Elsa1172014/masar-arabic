@@ -6,9 +6,9 @@ const click=s=>{const el=typeof s==='string'?d.querySelector(s):s;if(!el)throw n
 const vis=id=>!d.getElementById(id).hidden;
 console.log('slices',d.querySelectorAll('#wheel .sl').length,'center',d.querySelector('#ctr text').textContent);
 // placement
-click('#place');let n=0;while(vis('test')&&d.querySelector('#tchk')){click(d.querySelectorAll('.opt')[n%3?0:1]);click('#tchk');n++;if(n>40)break}
-console.log('placement q',n,d.querySelector('#test h1').textContent);
-click('[data-back]');console.log('center after',d.querySelector('#ctr text').textContent,'ready',d.querySelectorAll('#side [data-go]').length);
+click('[data-tkgo]');let n=0;while(d.querySelector('#xidk')&&n<80){click('#xidk');n++}
+console.log('term check q',n,d.querySelector('#lesson h1').textContent);
+click('[data-lxback]');console.log('center after',d.querySelector('#ctr text').textContent,'ready',d.querySelectorAll('#side [data-go]').length);
 // learn the first ready skill, answering correctly by reading the answer from state via text match
 const first=d.querySelector('#side [data-go]:not([data-go="r13"])').dataset.go;w.openIntro(first);click("#startL");
 let steps=0;while(vis('learn')&&steps<60){steps++;

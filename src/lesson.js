@@ -12,7 +12,7 @@
 const LX=window.LX=window.LX||{};
 const X_=()=>U.lx||(U.lx={base:{},les:{}});
 const SKDEF={
- lang:['اللغة','#f2a516','المفردات · العلاقات بين المفردات · البلاغة'],read:['القراءة','#2f6fed','فهم واستنتاج متدرّج بحسب DOK وبلوم'],listen:['الاستماع','#7b61ff','مقاطع مسموعة من النصّ'],
+ lang:['اللغة','#f2a516','المفردات · العلاقات بين المفردات · البلاغة'],read:['القراءة','#2f6fed','فهم واستنتاج متدرّج بحسب عمق المعرفة وبلوم'],listen:['الاستماع','#7b61ff','مقاطع مسموعة من النصّ'],
  analyze:['التحليل','#0f9d8a','الأساليب والبناء والصورة والأثر'],evaluate:['التقييم','#c2410c','الحكم النقديّ وتقويم الحجج'],speak:['التحدّث','#d6457a','3 مواقف مصوّرة، تختار واحدًا وتسجّل'],
  rule:['القاعدة','#f2a516','فهم القاعدة وأمثلتها'],apply:['التطبيق','#2f6fed','تطبيق القاعدة في جمل وشواهد'],parse:['الإعراب والتحليل','#0f9d8a','الإعراب وتحليل التراكيب'],
  concept:['المفهوم','#f2a516','تعرّف الفنّ البلاغيّ وأركانه'],effect:['التحليل والأثر','#0f9d8a','بيان الأثر الفنّيّ في الشواهد'],use:['التوظيف','#12a37f','كتابة بمحاولتين توظّف ما تعلّمته'],
@@ -68,15 +68,15 @@ const isTF2=it=>it.o&&it.o.length===2&&/^(صح|خطأ)$/.test(it.o[0]);
 const EK_={lang:'لغويّ',rule:'معرفيّ',concept:'معرفيّ',apply:'لغويّ',parse:'لغويّ',read:'فهم',listen:'فهم',lcomp:'فهم',linf:'استدلال',feat:'معرفيّ',skl:'معرفيّ'};
 const BL=(id,lv)=>lv===1?'تذكّر':lv===2?'فهم':lv===3?(/lang|apply|rule|concept|parse/.test(id)?'تطبيق':'تحليل'):lv===4?(/evaluate|leval/.test(id)?'تقويم':'تحليل'):'تقويم';
 const DOK={1:1,2:2,3:2,4:3,5:3};
-/* depth of learning: Bloom ladder + Webb DOK shown on every question and summarised per lesson */
+/* depth of learning: Bloom ladder + Webb عمق المعرفة shown on every question and summarised per lesson */
 const BLS=['تذكّر','فهم','تطبيق','تحليل','تقويم','إبداع'],BLC=['#9aa5b1','#4f8fd9','#2bb3a3','#f2a516','#e5673a','#9b59b6'];
 const BLW={'تذكّر':'يسترجع معلومة صريحة من النصّ أو القاعدة','فهم':'يشرح المعنى بلغته ويتعرّف الفكرة','تطبيق':'يوظّف القاعدة أو المفهوم في موقف جديد','تحليل':'يفكّك النصّ ويربط الأجزاء ويستنتج غير المصرّح به','تقويم':'يحكم ويعلّل بالدليل ويوازن بين بدائل','إبداع':'ينتج نصًّا أو أداءً جديدًا'};
 const DOKN=['','استرجاع','مهارة ومفهوم','تفكير استراتيجيّ','تفكير ممتدّ'];
-const depthHTML=it=>{const b=Math.max(0,BLS.indexOf(it.bl)),d=it.dok||1;return`<div class="depth" aria-label="عمق السؤال"><div class="dl"><small>سلّم بلوم</small>${BLS.map((x,i)=>`<span class="${i===b?'on':i<b?'pa':''}" style="${i===b?'background:'+BLC[i]+';border-color:'+BLC[i]:''}">${x}</span>`).join('')}</div><div class="dl"><small>عمق المعرفة DOK</small>${[1,2,3,4].map(i=>`<span class="${i===d?'on':i<d?'pa':''}" style="${i===d?'background:#24324a;border-color:#24324a':''}">${i} ${DOKN[i]}</span>`).join('')}</div><p>يقيس هذا السؤال: <b>${esc(BLW[BLS[b]])}</b></p></div>`};
+const depthHTML=it=>{const b=Math.max(0,BLS.indexOf(it.bl)),d=it.dok||1;return`<div class="depth" aria-label="عمق السؤال"><div class="dl"><small>سلّم بلوم</small>${BLS.map((x,i)=>`<span class="${i===b?'on':i<b?'pa':''}" style="${i===b?'background:'+BLC[i]+';border-color:'+BLC[i]:''}">${x}</span>`).join('')}</div><div class="dl"><small>عمق المعرفة</small>${[1,2,3,4].map(i=>`<span class="${i===d?'on':i<d?'pa':''}" style="${i===d?'background:#24324a;border-color:#24324a':''}">${i} ${DOKN[i]}</span>`).join('')}</div><p>يقيس هذا السؤال: <b>${esc(BLW[BLS[b]])}</b></p></div>`};
 function depthTable(id){const L=LX[id],qs=L.sk.filter(s=>s.items&&s.items.length);if(!qs.length)return'';
  const all=qs.flatMap(s=>s.items),cnt=k=>all.filter(i=>i.bl===k).length,dk=k=>all.filter(i=>(i.dok||1)===k).length,n=all.length;
  const bar=`<div class="dbar">${BLS.map((k,i)=>{const c=cnt(k);return c?`<i style="flex:${c};background:${BLC[i]}" title="${k}: ${c}">${k} ${Math.round(100*c/n)}%</i>`:''}).join('')}</div>`;
- return`${bar}<table class="lxtbl dtbl"><tr><th>المهارة</th>${BLS.slice(0,5).map((k,i)=>`<th style="color:${BLC[i]}">${k}</th>`).join('')}<th>DOK 1/2/3</th><th>عمقك الحاليّ</th></tr>${qs.map(s=>{const st=sk(id,s.id),hi=st.hi||0;return`<tr><td>${esc(nm(s))}</td>${BLS.slice(0,5).map(k=>{const c=s.items.filter(i=>i.bl===k).length;return`<td>${c||'·'}</td>`}).join('')}<td>${[1,2,3].map(k=>s.items.filter(i=>(i.dok||1)===k).length).join(' / ')}</td><td>${hi?esc(LVN[hi]):'لم يبدأ'}</td></tr>`}).join('')}</table><p style="font-size:12.5px;color:var(--mute);margin:4px 0 0">${n} سؤالًا تتدرّج من التذكّر إلى التقويم (${dk(3)} سؤالًا في DOK 3)، ومهامّ التحدّث والكتابة تقيس الإبداع (DOK 4). لا يتكرّر عليك أيّ سؤال أجبت عنه.</p>`}
+ return`${bar}<table class="lxtbl dtbl"><tr><th>المهارة</th>${BLS.slice(0,5).map((k,i)=>`<th style="color:${BLC[i]}">${k}</th>`).join('')}<th>عمق المعرفة 1/2/3</th><th>عمقك الحاليّ</th></tr>${qs.map(s=>{const st=sk(id,s.id),hi=st.hi||0;return`<tr><td>${esc(nm(s))}</td>${BLS.slice(0,5).map(k=>{const c=s.items.filter(i=>i.bl===k).length;return`<td>${c||'·'}</td>`}).join('')}<td>${[1,2,3].map(k=>s.items.filter(i=>(i.dok||1)===k).length).join(' / ')}</td><td>${hi?esc(LVN[hi]):'لم يبدأ'}</td></tr>`}).join('')}</table><p style="font-size:12.5px;color:var(--mute);margin:4px 0 0">${n} سؤالًا تتدرّج من التذكّر إلى التقويم (${dk(3)} سؤالًا في عمق المعرفة 3)، ومهامّ التحدّث والكتابة تقيس الإبداع (عمق المعرفة 4). لا يتكرّر عليك أيّ سؤال أجبت عنه.</p>`}
 function conv(t,it,k,sid,n){const ev=/evaluate|leval/.test(sid);let lv=it.d===1?(n%3===2?2:1):it.d===2?(n%2?3:2):(ev||n%2?4:3);if(ev&&it.d===3&&n%3===0)lv=5;
  return{id:t.id+'-'+k,t:isTF2(it)?'tf2':'mc',g:tagOf(it,sid),lv,dok:DOK[lv],bl:BL(sid,lv),s:it.s,q:isTF2(it)?'هل العبارة صحيحة؟':it.a,o:it.o,e:it.e,h:it.i&&it.i.length>14?it.i:'',k:EK_[sid]||'استدلال',p:it.p,src:it.src}}
 const SVGI={read:'<path d="M70 50h70v80H70z M150 50h70v80h-70z" fill="#fff" opacity=".9"/><path d="M80 65h50M80 80h50M80 95h40M160 65h50M160 80h50M160 95h40" stroke="CLR" stroke-width="4"/>',
@@ -142,15 +142,32 @@ Object.keys(LX).forEach(id=>{const L=LX[id];if(!L||!L.sk)return;L.sk.forEach(s=>
  let k=it.au||(it.p&&String(it.p)[0]==='@'?String(it.p).slice(1):null);if(!k)return;
  if(!AU[k]&&/^px_/.test(k)&&P[k.slice(3)])AU[k]={t:'استمع إلى النصّ: '+P[k.slice(3)].t,x:P[k.slice(3)].x};if(!AU[k])return;
  const nk=k+'~'+it.id;AU[nk]={t:AU[k].t.replace(/^استمع إلى النصّ: /,'')+' · مقطع السؤال',x:aclean(clipFor(AU[k].x,it)),full:k};it.au=nk;it.p=null}))});
-/* ---------- knowledge-check banks per grade: hand-built ones (LX.KC) win; others are drawn from early lessons ---------- */
-const KC=Object.assign({},LX.KC||{});
-(function buildKC(){const spec={rl:{name:'القراءة والاستماع',n:14,from:['read','lcomp','linf','analyze','evaluate','leval']},lang:{name:'اللغة: المفردات والبلاغة',n:10,from:['lang','concept','effect']},nahw:{name:'النحو والصرف',n:12,from:['rule','apply','parse']}};
- const order=T.filter(t=>LX[t.id]&&LX[t.id].auto).sort((a,b)=>a.t.localeCompare(b.t));
- Object.entries(spec).forEach(([br,sp])=>{if(KC[br])return;const pool=[];
-  order.forEach(t=>LX[t.id].sk.forEach(s=>{if(sp.from.includes(s.id)&&s.items&&s.items.length>=5)s.items.forEach(it=>{if(!it.au)pool.push({it,s,t})})}));
-  if(pool.length<8)return;const pick=[],used=new Set;
-  for(let lv=1;lv<=5;lv++){let c=0;for(const x of pool){if(pick.length>=sp.n||c>=Math.ceil(sp.n/4))break;if(x.it.lv===lv&&!used.has(x.t.id+x.s.id)&&x.s.items.length>=5){pick.push(x);used.add(x.t.id+x.s.id);c++}}}
-  if(pick.length<6)return;pick.forEach(x=>{x.s.items=x.s.items.filter(i=>i!==x.it)});KC[br]={name:sp.name,n:Math.min(sp.n,pick.length),items:pick.map(x=>x.it)}})})();
+/* ---------- term knowledge check: ONE comprehensive check per term (one analytical question per lesson of the term) ---------- */
+const KC={};const TKC={};
+(function buildTKC(){const OKT=/^(mc|ms|tf|tf2|ord|match)$/,DEEP=/^(analyze|evaluate|apply|effect|parse|linf|leval|wan|feat|use)$/;
+ ['T1','T2','T3'].forEach(k=>{const items=[];
+  T.filter(t=>t.t===k&&LX[t.id]&&LX[t.id].sk).forEach(t=>{let best=null,bs=-1;
+   LX[t.id].sk.forEach(s=>{if(!s.items||s.items.length<5)return;s.items.forEach(it=>{if(it.au||!OKT.test(it.t))return;
+    const sc=(it.lv===3||it.lv===4?10:it.lv>=5?7:it.lv*2)+(DEEP.test(s.id)?4:0)+(it.src==='h'?2:0)+(String(it.id).length%5)/10;if(sc>bs){bs=sc;best={it,s}}})});
+   if(best){items.push({it:best.it,sid:best.s.id,lid:t.id})}});
+  if(items.length>=4)TKC[k]={items}})})();
+window.TKC=TKC;const tkDone=k=>!!(U.tkc&&U.tkc[k]);
+function tkIntro(k){const K=TKC[k];show('lesson');Q=null;
+ $('lesson').innerHTML=`<div class="done"><span class="chip" style="background:var(--ink)">الفحص المعرفيّ · ${TN(k)}</span><h1 style="margin-top:14px">فحص معرفيّ واحد شامل ${TN(k).replace(/^ال/,"لل")}</h1>
+ <p class="sub">مرحلة واحدة تغطّي جميع مهارات ${TN(k)} في المنهج: ${K.items.length} سؤالًا تحليليًّا، سؤال لكلّ مهارة، تقيس ما بنيته في دراستك السابقة. لا تصحيح ولا تلميحات أثناءه، وإن لم تعرف فاختر «لا أعرف». يُجرى مرّة واحدة في الفصل، ونتيجته خطّ الأساس الذي يظهر أسفل عجلتك.</p>
+ <button class="go" data-tkgo="${k}">ابدأ الفحص</button> <button class="ghost" data-lxback="1">العودة إلى عجلتي</button></div>`}
+function startTK(k){const K=TKC[k];if(!K)return;show('lesson');Q={mode:'kc',tk:k,br:'tk',K:{name:TN(k),n:K.items.length,items:K.items},n:0,ok:0,res:{},tags:{},plays:{},used:[],hist:[],lvl:3};askQ()}
+function tkFinish(){const k=Q.tk,K=Q.K,res=Q.res,ok=K.items.filter(e=>res[e.lid]).map(e=>e.lid),miss=K.items.filter(e=>!res[e.lid]).map(e=>e.lid),pct=Math.round(100*ok.length/Math.max(1,K.items.length));
+ ok.forEach(id=>{const t=byId[id];if(t&&t.st==='r'){t.st='l';t.pts=0}});
+ (U.tkc||(U.tkc={}))[k]={ok,miss,pct,t:Date.now()};U.placed=true;
+ const br={};K.items.forEach(e=>{const s=skObj(e.lid,e.sid),b=s&&s.br;if(!b)return;const r=br[b]||(br[b]={n:0,ok:0});r.n++;if(res[e.lid])r.ok++});
+ const X=X_();X.baseT=X.baseT||{};X.baseT[k]={};Object.entries(br).forEach(([b,r])=>{const v={pct:Math.round(100*r.ok/r.n),lvl:Math.max(1,Math.min(5,1+Math.round(4*r.ok/r.n))),n:r.n,ok:r.ok,t:Date.now()};X.baseT[k][b]=v;if(!X.base[b])X.base[b]=v});
+ xsave();logEv('tkc:'+k,'',pct>=50);Q=null;
+ const rows=S.map(sv=>{const es=K.items.filter(e=>byId[e.lid].s===sv);return es.length?`<tr><td><span class="dot" style="background:${sv.c}"></span> ${esc(sv.name)}</td><td>${es.filter(e=>res[e.lid]).length}/${es.length}</td><td style="text-align:start">${es.filter(e=>!res[e.lid]).map(e=>esc(short(byId[e.lid]))).join('، ')||'—'}</td></tr>`:''}).join('');
+ $('lesson').innerHTML=`<div class="done"><span class="chip" style="background:var(--ink)">${TN(k)}</span><h1 style="margin-top:14px">سُجّل خطّ الأساس: ${pct}%</h1>
+ <p class="sub">أجبت عن ${ok.length} من ${K.items.length} مهارة. المهارات التي فاتتك ستظهر في عجلتك بعلامة ذهبية ↑ كلّما تقدّمت فيها، لترى نموّك عن خطّ الأساس.</p>
+ <table class="lxtbl" style="max-width:620px;margin:8px auto"><tr><th>الفرع</th><th>الصحيح</th><th>مهارات تحتاج إلى تطوير</th></tr>${rows}</table>
+ <button class="go" data-lxback="1">إلى عجلتي</button></div>`}
 
 const xsave=()=>{try{save()}catch(e){}};
 const les=id=>X_().les[id]||(X_().les[id]={});
@@ -219,12 +236,12 @@ window.openLesson=openLesson;
 function drawLesson(msg){const id=curL,t=byId[id],L=LX[id],I=t.intro,rows=vis().map(s=>({s,...stats(s)})),ss=stats(sel);Q=null;
  const bank=L.sk.reduce((a,s)=>a+(s.items?s.items.length:0),0),perf=L.sk.filter(s=>kind(s)!=='q').map(s=>kind(s)==='speak'?'3 مهامّ تحدّث':'مهمّة كتابة بمحاولتين').join(' و');
  $('lesson').innerHTML=`<div class="lhead"><button class="ghost" data-lxback="1">→ عجلتي</button><span class="chip" style="background:${t.s.c}">${esc(t.s.name)}${t.sub?' · '+esc(t.sub):''}</span><strong>${esc(t.les)}</strong></div>
- <p class="sub" style="color:var(--ink)">${esc(I.g)}</p><div class="imeta">${L.pg||I.pg?`<span>كتاب الطالب ص ${L.pg||I.pg}</span>`:''}${I.o?`<span>ناتج التعلّم: ${esc(I.o)}</span>`:''}<span>بنك الدرس ${bank} سؤالًا${perf?' و'+perf:''}؛ يعرض المحرّك منها ما يناسب مستواك</span></div>
+ <p class="sub" style="color:var(--ink)">${esc(I.g)}</p><div class="imeta">${I.o?`<span>ناتج التعلّم: ${esc(String(I.o).replace(/\s*ARB(\.\d+)+\s*/g," ").trim())}</span>`:''}<span>بنك الدرس ${bank} سؤالًا${perf?' و'+perf:''}؛ يعرض المحرّك منها ما يناسب مستواك</span></div>
  ${msg?`<div class="banner blue"><p>${msg}</p></div>`:''}
  <div class="lxgrid"><div class="lxw"><div class="sec" style="margin-top:0">عجلة المنهج · ${esc(t.s.name)}</div><svg id="lxouter" viewBox="0 0 420 420" role="img" aria-label="عجلة المنهج">${wheelSVG(rows,[(ss.m+ss.l)+'/'+ss.n,t.s.name],sel.id)}</svg></div>
  <div class="lxw inner"><div class="sec" style="margin-top:0;text-align:center">عجلة الدرس: اضغط مهارة مفتوحة</div><svg viewBox="0 0 420 420" role="img" aria-label="عجلة مهارات الدرس">${lxWheel(id)}</svg><p style="text-align:center;font-size:13px;color:var(--mute);margin:4px 0 0">تجتاز المهارة عند 70% من نقاطها فيُفتح المستوى التالي</p></div></div>
  <div class="sec">توصيات لك الآن</div>${recsHTML(id)}
- <div class="sec">عمق التعلّم في الدرس (بلوم · DOK)</div>${depthTable(id)}
+ <div class="sec">عمق التعلّم في الدرس (بلوم · عمق المعرفة)</div>${depthTable(id)}
  <div class="sec">لوحة التقدّم في الدرس</div>${report(id)}
  ${L.p?`<div class="sec">نصّ الدرس</div>${poemHTML(L.p,[])}`:''}${I.r?`<div class="sec">القاعدة</div><p class="rule">${esc(I.r)}</p>`:''}`}
 
@@ -254,10 +271,9 @@ function poemHTML(p,hl,pick){const x=P[p];if(!x)return'';if(!x.poem)return`<div 
  return`<div class="psg"><h3>${esc(x.t)}</h3><div class="poem lxpoem ${pick?'pick':''}">${x.x.split('\n').map((l,i)=>`<div class="${hl.includes(i)?'hl':''}" ${pick?`data-ln="${i}" role="button" tabindex="0"`:''}><b>${i+1}</b>${l.split(' ... ').map(h=>`<span>${esc(h)}</span>`).join('')}</div>`).join('')}</div></div>`}
 
 /* ------- opening a skill ------- */
-function openSkill(k){const id=curL,s=skObj(id,k);if(!s)return;
+function openSkill(k){const id=curL,s=skObj(id,k);if(!s)return;const tk=byId[id].t;if(TKC[tk]&&!tkDone(tk))return tkIntro(tk);
  if(!unlocked(id,k)){const p=preOf(id,k).filter(x=>!sk(id,x).ever).map(x=>'«'+nm(skObj(id,x))+'»').join(' و');drawLesson(`مهارة «${esc(nm(s))}» مقفلة؛ تُفتح عند اجتياز ${p} بنسبة 70%.`);return}
  if(kind(s)==='speak')return speakView(s);if(kind(s)==='write')return writeView(s);
- if(s.br&&!X_().base[s.br]&&KC[s.br])return kcIntro(s);
  const st=sk(id,k);if(reviewDue(st))return startReview(s);
  startPractice(s)}
 
@@ -279,7 +295,7 @@ function kcDone(){const h=Q.hist.slice(-4),lvl=Math.max(1,Math.min(5,Math.round(
  <button class="go" data-lxs="${s.id}">ابدأ «${esc(nm(s))}»</button></div>`}
 
 /* ------- practice ------- */
-function startPractice(s){const st=sk(curL,s.id);if(!st.lvl)st.lvl=Math.max(1,Math.min(5,(X_().base[s.br]||{}).lvl||2));Q={mode:'learn',s,remTag:null,verify:null,plays:{}};xsave();askQ()}
+function startPractice(s){const st=sk(curL,s.id);if(!st.lvl)st.lvl=Math.max(1,Math.min(5,((X_().baseT||{})[byId[curL].t]||{})[s.br]&&X_().baseT[byId[curL].t][s.br].lvl||(X_().base[s.br]||{}).lvl||2));Q={mode:'learn',s,remTag:null,verify:null,plays:{}};xsave();askQ()}
 function startReview(s){const st=sk(curL,s.id),lv=Math.max(1,(s.tgt||3)-1);Q={mode:'rev',s,i:0,ok:0,plays:{}};
  let list=shuffle(s.items.filter(i=>!seenG(i.id)&&i.lv>=lv));if(list.length<2)list=list.concat(borrow(s).filter(i=>i.lv>=lv));if(list.length<2)list=list.concat(borrow(s));
  Q.list=list.slice(0,2);if(!Q.list.length){st.rv.i=Math.min(REV.length-1,st.rv.i+1);st.rv.due=Date.now()+REV[st.rv.i]*DAY;xsave();return drawLesson(`مراجعة «${esc(nm(s))}»: أجبت عن كلّ أسئلة هذه المهارة في الصفّ، فلا تُعاد عليك أسئلة سابقة. ثبت إتقانك.`)}askQ()}
@@ -302,7 +318,8 @@ function pickItem(){const s=Q.s,st=sk(curL,s.id);let pool=s.items.filter(i=>!st.
  const fresh=i=>!(st.tags[i.g]);
  for(const d of [0,1,-1,2,-2,3,-3,4,-4]){const p=pool.filter(i=>i.lv===st.lvl+d);if(p.length){const f=p.filter(fresh);return shuffle(f.length?f:p)[0]}}return pool[0]}
 function askQ(){let it;
- if(Q.mode==='kc'){if(Q.n>=Q.K.n||!(it=kcPick()))return kcDone();Q.used.push(it.id)}
+ if(Q.mode==='kc'&&Q.tk){const e=Q.K.items[Q.n];if(!e)return tkFinish();it=e.it;curL=e.lid;cur_t=byId[e.lid];Q.s=skObj(e.lid,e.sid);Q.cur=e}
+ else if(Q.mode==='kc'){if(Q.n>=Q.K.n||!(it=kcPick()))return kcDone();Q.used.push(it.id)}
  else if(Q.mode==='rev'){it=Q.list[Q.i];if(!it)return reviewDone()}
  else{it=pickItem();if(!it)return endPool()}
  Q.it=it;Q.state='ask';Q.hint=false;Q.ans=null;Q.tf=null;Q.tr=null;Q.ordSeq=[];Q.ms=new Set;
@@ -313,7 +330,7 @@ function askQ(){let it;
  const s=Q.s,st=Q.mode==='kc'?null:sk(curL,s.id),L=LX[curL],kc=Q.mode==='kc';
  const side=it.t==='ev'?poemHTML(L.p,[],true):kc&&Q.K.p&&!it.au&&!it.p?poemHTML(Q.K.p,[]):passage(L,it);
  const head=kc?`الفحص المعرفيّ · ${esc(Q.K.name)} · ${Q.n+1}/${Q.K.n}`:Q.mode==='rev'?`مراجعة متباعدة · ${Q.i+1}/${Q.list.length}`:esc(nm(s)+' · '+(L.short||short(byId[curL])));
- $('lesson').innerHTML=`<div class="${kc?'kc':''}"><div class="lhead"><button class="ghost" data-lxhome="1">→ عجلة الدرس</button><span class="chip" style="background:${col(s)}">${esc(nm(s))}</span><strong>${head}</strong></div>
+ $('lesson').innerHTML=`<div class="${kc?'kc':''}"><div class="lhead">${Q.tk?'<button class="ghost" data-lxback="1">→ عجلتي</button>':'<button class="ghost" data-lxhome="1">→ عجلة الدرس</button>'}<span class="chip" style="background:${col(s)}">${esc(nm(s))}</span><strong>${head}</strong></div>
  ${kc?'':depthHTML(it)}<div class="qmeta"><span>المستوى ${it.lv}: ${LVN[it.lv]}</span><span>${TYN[it.t]}</span><span class="tg">${esc(it.g)}</span>${it.src==='h'?'<span>نمط هيكل الامتحان</span>':it.src==='k'?'<span>نمط كتاب الطالب</span>':''}</div>
  ${st?`<div class="pts5" title="نقاط الإتقان">${Array.from({length:mx(s)},(_,i)=>`<i class="${i<st.pts?'on':i===st.pts&&st.rec!==null?'rc':''} ${i===need(s)-1?'ps':''}"></i>`).join('')}<small>${st.pts}/${mx(s)} · الاجتياز ${need(s)}${st.rec!==null?' · استرداد: '+st.rec+'/2 إجابة متتالية':''}${Q.verify?' · سؤال تحقّق':''}</small></div>`:''}
  ${it._from?`<div class="banner"><p>سؤال إضافيّ جديد للمهارة نفسها من درس «${esc((LX[it._from].short)||short(byId[it._from]))}»، حتّى لا يتكرّر عليك سؤال سابق.</p></div>`:''}${Q.verify?`<div class="banner blue"><p>بلغت الرصيد الكامل. هذا سؤال تحقّق قبل إعلان الإتقان: ${Q.verify.includes('lvl')?'مستوى أعمق':Q.verify.includes('tag')?'مهارة دقيقة لم تُقَس بعد':'نوع سؤال مختلف'}.</p></div>`:''}
@@ -350,7 +367,7 @@ function markAns(){const it=Q.it,bs=[...document.querySelectorAll('#xans .opt')]
 function picked(){const it=Q.it;if(it.t==='mc'||it.t==='tf2')return Q.opts[Q.ans].t;if(it.t==='tf')return(Q.tf?'صواب':'خطأ')+'، '+Q.reasons[Q.tr].t;if(it.t==='ev')return'البيت '+(Q.ans+1);if(it.t==='ms')return[...Q.ms].map(i=>Q.opts[i].t).join('، ');return'ترتيبك أو مطابقتك'}
 
 function xcheck(idk){const it=Q.it;if(Q.state==='ask'&&!idk&&$('xchk')&&$('xchk').disabled)return;
- if(Q.mode==='kc'){markG(it.id);const ok=!idk&&grade_();Q.n++;if(ok)Q.ok++;const tg=Q.tags[it.g]||(Q.tags[it.g]=[0,0]);tg[1]++;if(ok)tg[0]++;Q.lvl=ok?Math.min(5,Q.lvl+1):Math.max(1,Q.lvl-1);Q.hist.push(Q.lvl);logEv('kcq:'+Q.br,it.id,ok);askQ();return}
+ if(Q.mode==='kc'){markG(it.id);const ok=!idk&&grade_();if(Q.tk)Q.res[Q.cur.lid]=ok;Q.n++;if(ok)Q.ok++;const tg=Q.tags[it.g]||(Q.tags[it.g]=[0,0]);tg[1]++;if(ok)tg[0]++;Q.lvl=ok?Math.min(5,Q.lvl+1):Math.max(1,Q.lvl-1);Q.hist.push(Q.lvl);logEv('kcq:'+Q.br,it.id,ok);askQ();return}
  if(Q.state==='next'){askQ();return}if(Q.state==='skill'){return skillDone()}
  const ok=grade_(),s=Q.s,st=sk(curL,s.id),fb=$('xfb');markAns();Q.state='next';
  if(Q.mode==='rev'){markG(it.id);st.rvSeen=[...(st.rvSeen||[]),it.id];if(ok)Q.ok++;logEv('rev:'+s.id,curL,ok);xsave();fb.innerHTML=feedback(ok,it,s,false);Q.i++;$('xchk').textContent='التالي';return}
@@ -460,6 +477,7 @@ function wAct(a){const s=curS,st=sk(curL,s.id),W=st.w||(st.w={});const v=($('wtx
 /* ------- events (capture phase: every book lesson opens its skills wheel) ------- */
 document.addEventListener('click',e=>{const g=s=>e.target.closest&&e.target.closest(s);let b;
  if((b=g('[data-go]')||g('[data-start]'))&&LX[b.dataset.go||b.dataset.start]&&!g('#lesson')&&!g('#teach')){if(b.dataset.start&&kcDue())return;e.stopImmediatePropagation();e.preventDefault();openLesson(b.dataset.go||b.dataset.start);return}
+ if(b=g('[data-tkgo]')){e.stopImmediatePropagation();e.preventDefault();startTK(b.dataset.tkgo);return}
  if($('lesson').hidden)return;
  if(b=g('#lxouter [data-start]')){e.stopImmediatePropagation();const id=b.dataset.start;if(kcDue()){show('home');draw();return}openLesson(id);return}
  if(b=g('#lxouter [data-id]')){e.stopImmediatePropagation();sel=S.find(x=>x.id===b.dataset.id);selSub=b.dataset.sub||null;show('home');draw();return}

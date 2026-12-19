@@ -181,6 +181,10 @@ button.clscard{cursor:pointer}button.clscard:hover{border-color:#2f6fed}
 .hbtn{display:inline-flex;gap:12px;margin-inline-start:10px}
 body.cloud #demo,body.cloud #reset{display:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.basebox .bline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0;font-size:14px}.basebox .bline>b{min-width:92px}
+.bbar{position:relative;flex:1;min-width:120px;height:12px;border-radius:6px;background:var(--line);overflow:visible}.bbar .now{position:absolute;inset-block:0;inset-inline-start:0;border-radius:6px;background:var(--ok,#12a37f)}.bbar .bs{position:absolute;top:-4px;width:3px;height:20px;background:var(--ink);border-radius:2px}
+.bt{font-size:13px;color:var(--mute)}.gain{color:#b8860b;font-weight:700}.bkey{font-size:12.5px;color:var(--mute);margin:4px 0 0}.lst.g{background:#e0a800;color:#fff;border-radius:50%;padding:0 5px;margin-inline-end:4px}
+.regg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}.regg h3{margin:6px 0}.regs{list-style:none;padding:0;margin:0;display:grid;gap:8px}.regs li{display:flex;gap:10px;align-items:flex-start}.regs li>b{flex:none;width:26px;height:26px;border-radius:50%;color:#fff;display:grid;place-items:center;font-size:13px}.regs strong{display:block;font-size:14.5px}.regs small{color:var(--mute);font-size:13px}.howreg{margin-top:16px;text-align:start;border-top:1px solid var(--line);padding-top:10px}.howreg summary{cursor:pointer;font-weight:700}
 </style>
 </head>
 <body>
@@ -201,6 +205,7 @@ body.cloud #demo,body.cloud #reset{display:none}
 <div class="wwrap" id="wwrap"><svg class="wheel" id="wheel" viewBox="0 0 420 420" role="img" aria-label="عجلة الإتقان"></svg><div class="wpop" id="wpop" hidden role="dialog" aria-label="ملخّص الفرع"></div></div>
 <div class="key"><span><b></b>متقَن</span><span><b style="opacity:.45"></b>متعلَّم</span><span><b style="opacity:.12"></b>متبقٍّ</span></div>
 <div class="legend" id="legend"></div>
+<div id="base" class="basebox"></div>
 <div id="wles" class="wles"></div>
 </div>
 <div class="card" id="side"></div>

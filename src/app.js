@@ -14,8 +14,8 @@ const desc=id=>{const o=new Set,st=[...(kids[id]||[])];while(st.length){const x=
 let U={placed:false,since:0,log:[]},cur='moe',role='s',term='all',sel=null,selSub=null,pct=false,tTab='ov';
 const M0=G.M0,L0=G.L0;
 function load(){const sv=store.get(KEY);T.forEach(t=>{t.st='r';t.pts=0});U={placed:false,since:0,log:[]};
- if(sv){U={placed:!!sv.placed,since:sv.since||0,log:sv.log||[],lx:sv.lx||{base:{},les:{}}};T.forEach(t=>{if(sv.st&&sv.st[t.id])t.st=sv.st[t.id];if(sv.pts&&sv.pts[t.id])t.pts=sv.pts[t.id]})}}
-function save(){store.set(KEY,{placed:U.placed,since:U.since,log:U.log.slice(-400),st:Object.fromEntries(T.map(t=>[t.id,t.st])),pts:Object.fromEntries(T.filter(t=>t.pts).map(t=>[t.id,t.pts])),lx:U.lx})}
+ if(sv){U={placed:!!sv.placed,since:sv.since||0,log:sv.log||[],lx:sv.lx||{base:{},les:{}},tkc:sv.tkc||{}};T.forEach(t=>{if(sv.st&&sv.st[t.id])t.st=sv.st[t.id];if(sv.pts&&sv.pts[t.id])t.pts=sv.pts[t.id]})}}
+function save(){store.set(KEY,{tkc:U.tkc||{},placed:U.placed,since:U.since,log:U.log.slice(-400),st:Object.fromEntries(T.map(t=>[t.id,t.st])),pts:Object.fromEntries(T.filter(t=>t.pts).map(t=>[t.id,t.pts])),lx:U.lx})}
 const logEv=(k,id,ok)=>{U.log.push({t:Date.now(),k,id,ok});save()};
 let subs=()=>store.get(SUBK)||[],setSubs=v=>store.set(SUBK,v);
 let assigned=()=>store.get(ASGK)||[],setAsg=v=>store.set(ASGK,v);
@@ -27,7 +27,7 @@ const vis=()=>S.filter(s=>VT().some(t=>t.s===s));
 function stats(s,sub){const ts=VT().filter(t=>(!s||t.s===s)&&(!sub||t.sub===sub));return{m:ts.filter(t=>t.st==='m').length,l:ts.filter(t=>t.st==='l').length,n:ts.length}}
 const TN=k=>({T1:['الفصل الأول','Autumn'],T2:['الفصل الثاني','Spring'],T3:['الفصل الثالث','Summer']}[k][cur==='uk'?1:0]);
 const GRADES=[6,7,8,9,10,11,12];
-const glabel=g=>cur==='moe'?['الصف '+g,'Year '+(g+1)]:['Year '+(g+1),'الصف '+g];
+const glabel=g=>cur==='moe'?['الصف '+g,'السنة '+(g+1)+' بريطاني']:['السنة '+(g+1)+' بريطاني','الصف '+g];
 const kcDue=()=>U.since>=8;
 const isTF=it=>it.o&&it.o.length===2&&/^(صح|خطأ)$/.test(it.o[0]);
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -43,6 +43,14 @@ const rad=f=>Math.sqrt(R0*R0+f*(R*R-R0*R0));
 const short=t=>{let x=t.les.replace(/^[^:]*:\s*/,'').replace(/\s*\(.*?\)\s*/g,' ').replace(/\s+-\s+.*$/,'').trim();return x.length>20?x.slice(0,19)+'…':x};
 const radText=(a,r0,r1,txt,fs,extra)=>{const rm=(r0+r1)/2,[x,y]=pt(a,rm);let deg=Math.atan2(-Math.cos(a),-Math.sin(a))*180/Math.PI;if(deg>90)deg-=180;else if(deg<-90)deg+=180;
  return`<text x="${x}" y="${y}" transform="rotate(${deg.toFixed(1)} ${x} ${y})" text-anchor="middle" dominant-baseline="central" font-size="${fs}" pointer-events="none" ${extra||''}>${esc(txt)}</text>`};
+/* skills missed in the term knowledge check that the student has since progressed in */
+const tkMiss=t=>{const k=U.tkc&&U.tkc[t.t];return!!(k&&k.miss.includes(t.id))};
+const gained=t=>{if(!tkMiss(t))return false;if(t.st!=='r')return true;const L=U.lx&&U.lx.les&&U.lx.les[t.id];return!!(L&&Object.values(L).some(x=>x&&(x.ever||x.pts>0)))};
+function baseHTML(){const ks=(term==='all'?['T1','T2','T3']:[term]).filter(k=>T.some(t=>t.t===k&&LX[t.id]));if(!ks.length)return'';
+ return`<div class="sec" style="margin-top:14px">خطّ الأساس من الفحص المعرفيّ</div>`+ks.map(k=>{const R=U.tkc&&U.tkc[k],ts=T.filter(t=>t.t===k),cur=Math.round(100*ts.filter(t=>t.st!=='r').length/Math.max(1,ts.length));
+  if(!R)return`<div class="bline"><b>${TN(k)}</b><span class="bt">لم يُجرَ بعد</span>${role==='s'&&typeof TKC!=='undefined'&&TKC[k]?`<button class="ghost sm" data-tkgo="${k}">ابدأ الفحص</button>`:''}</div>`;
+  const g=ts.filter(gained).length;
+  return`<div class="bline"><b>${TN(k)}</b><div class="bbar" role="img" aria-label="خطّ الأساس ${R.pct}% والتقدّم الآن ${cur}%"><i class="now" style="width:${cur}%"></i><i class="bs" style="inset-inline-start:${R.pct}%"></i></div><span class="bt">الأساس <strong>${R.pct}%</strong> · الآن <strong>${cur}%</strong>${g?` · <span class="gain">↑ ${g} مهارة تقدّمت فيها بعد الفحص</span>`:''}</span></div>`}).join('')+`<p class="bkey"><span class="gain">↑</span> علامة ذهبية على كلّ مهارة فاتتك في الفحص ثمّ تقدّمت فيها.</p>`}
 function wheelSVG(rows,center,selId){let a=0;const tot=rows.reduce((x,r)=>x+r.n,0),gap=0.012;let h='';
  const seg=(sv,sub,n,m,l,a0,a1)=>{const mid=(a0+a1)/2,on=selId===sv.id&&(!selSub||!sub||selSub===sub),off=on?10:0,dx=-off*Math.sin(mid),dy=-off*Math.cos(mid),fm=m/n,fl=(m+l)/n,dim=selId&&!on,nm=sv.name+(sub?' · '+sub:'');
   return`<g class="sl" tabindex="0" role="button" aria-label="${esc(nm)}: ${m} متقنة، ${l} متعلَّمة من ${n}" data-id="${sv.id}"${sub?` data-sub="${esc(sub)}"`:''} transform="translate(${dx} ${dy})"><path class="base" d="${arc(a0,a1,R0,R)}" fill="${sv.c}" fill-opacity="${dim?.07:.14}"/>`+
@@ -51,7 +59,7 @@ function wheelSVG(rows,center,selId){let a=0;const tot=rows.reduce((x,r)=>x+r.n,
   const selHere=selId===r.s.id;
   if(selHere){const ts=VT().filter(t=>t.s===r.s),lw=(a1-a0)/ts.length,mid=(a0+a1)/2,dx=-10*Math.sin(mid),dy=-10*Math.cos(mid);h+=`<g transform="translate(${dx} ${dy})">`;
    ts.forEach((t,k)=>{const b0=a0+k*lw+(k?.004:0),b1=a0+(k+1)*lw-(k<ts.length-1?.004:0),dimL=selSub&&t.sub!==selSub,op=dimL?.35:1,fr=t.st==='m'?1:t.st==='l'?.55:0,[nx,ny]=pt((b0+b1)/2,R-14);
-    h+=`<g class="lw" tabindex="0" role="button" data-start="${t.id}" data-n="${k+1}" aria-label="درس ${k+1}: ${esc(t.les)}" opacity="${op}"><path class="base" d="${arc(b0,b1,R0,R)}" fill="${r.s.c}" fill-opacity="${ready(t)||!U.placed?.2:.1}"/>`+(fr?`<path d="${arc(b0,b1,R0,rad(fr))}" fill="${r.s.c}" fill-opacity="${t.st==='m'?1:.5}"/>`:'')+(lw*(R0+R)/2>9?radText((b0+b1)/2,R0+4,R-4,short(t),Math.max(8,Math.min(12,lw*(R0+R)/2*.62)),`font-weight="700" fill="var(--ink)"`):'')+`<title>${esc(t.les)}</title></g>`});h+='</g>'}
+    h+=`<g class="lw" tabindex="0" role="button" data-start="${t.id}" data-n="${k+1}" aria-label="درس ${k+1}: ${esc(t.les)}" opacity="${op}"><path class="base" d="${arc(b0,b1,R0,R)}" fill="${r.s.c}" fill-opacity="${ready(t)||!U.placed?.2:.1}"/>`+(fr?`<path d="${arc(b0,b1,R0,rad(fr))}" fill="${r.s.c}" fill-opacity="${t.st==='m'?1:.5}"/>`:'')+(lw*(R0+R)/2>9?radText((b0+b1)/2,R0+4,R-4,short(t),Math.max(8,Math.min(12,lw*(R0+R)/2*.62)),`font-weight="700" fill="var(--ink)"`):'')+(gained(t)?(()=>{const[gx,gy]=pt((b0+b1)/2,R+12);return`<circle cx="${gx}" cy="${gy}" r="8" fill="#e0a800" stroke="var(--panel)" stroke-width="2"/><text x="${gx}" y="${gy+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">↑</text>`})():'')+`<title>${esc(t.les)}${gained(t)?' · تقدّمت فيها بعد الفحص المعرفيّ':''}</title></g>`});h+='</g>'}
   else if(subs.length>1){let b=a0;subs.forEach((sb,k)=>{const st=stats(r.s,sb),sp=(a1-a0)*st.n/r.n;h+=seg(r.s,sb,st.n,st.m,st.l,b+(k?gap/3:0),b+sp-(k<subs.length-1?gap/3:0));b+=sp})}
   else h+=seg(r.s,'',r.n,r.m,r.l,a0,a1);a+=span});
  return h+`<g class="ctr" id="ctr" tabindex="0" role="button" aria-label="تبديل بين العدد والنسبة"><circle cx="${C}" cy="${C}" r="${R0-6}" fill="var(--panel)" stroke="var(--line)"/><text x="${C}" y="${C+6}" text-anchor="middle" font-size="24" font-weight="700" fill="var(--ink)" direction="ltr">${center[0]}</text><text x="${C}" y="${C+28}" text-anchor="middle" font-size="${center[1].length>6?13:15}" font-weight="${selId?700:400}" fill="${selId?'var(--ink)':'var(--mute)'}">${esc(center[1])}</text></g>`}
@@ -63,17 +71,19 @@ function draw(){
  $('wles').innerHTML='';
  $('grades').innerHTML=GRADES.map(g=>{const[a,b]=glabel(g),ok=READY.includes(g);return`<button role="tab" aria-selected="${g===GRADE}" class="${g===GRADE?'on':''}" ${g===GRADE?'':ok?`data-gogr="${g}"`:'disabled title="قيد الإعداد"'}>${a}<small>${b}</small></button>`}).join('');
  $('terms').innerHTML=[['all','العام كاملًا'],['T1',TN('T1')],['T2',TN('T2')],['T3',TN('T3')]].map(([k,l])=>`<button role="tab" aria-selected="${term===k}" data-term="${k}" class="${term===k?'on':''}">${l}</button>`).join('');
- $('legend').innerHTML=rows.map(r=>`<button data-id="${r.s.id}" class="${sel===r.s?'on':''}"><span class="dot" style="background:${r.s.c}"></span>${esc(r.s.name)}<small>${r.m+r.l}/${r.n}</small></button>`).join('');
+ $('legend').innerHTML=rows.map(r=>`<button data-id="${r.s.id}" class="${sel===r.s?'on':''}"><span class="dot" style="background:${r.s.c}"></span>${esc(r.s.name)}<small>${r.m+r.l}/${r.n}</small>${(()=>{const n=VT().filter(t=>t.s===r.s&&gained(t)).length;return n?`<small class="gain">↑${n}</small>`:''})()}</button>`).join('');
+ {const bx=$('base');if(bx)bx.innerHTML=baseHTML()}
  drawSide();
  const[a1,b1]=glabel(GRADE);$('who').innerHTML=(role==='s'?'طالب':'المعلّم')+` · ${a1} · ${b1}<br>2026-27`;
  $('note').textContent=G.note;
+ if(typeof hdr==='function')hdr();
 }
 function topicRow(t,asg){const blocked=kcDue();
- return`<div class="topic ${asg?'asg':''}"><span class="dot" style="background:${t.s.c}"></span><div class="t"><div>${esc(t.n)}</div><small>${t.x?`<b class="xb x${t.x}">${{c:'أساسي في الامتحان',f:'متكرر في الامتحان'}[t.x]}</b>`:''}${esc(t.les)} · ${TN(t.t)}${t.pts?' · '+t.pts+'/5':''}</small></div><button class="go sm" data-go="${t.id}" ${blocked?'disabled title="أكمل فحص التقدّم أولًا"':''}>ابدأ</button></div>`}
+ return`<div class="topic ${asg?'asg':''}"><span class="dot" style="background:${t.s.c}"></span><div class="t"><div>${esc(t.n)}</div><small>${t.x==='c'||t.x==='f'?`<b class="xb x${t.x}">${{c:'أساسي في الامتحان',f:'متكرر في الامتحان'}[t.x]}</b>`:''}${esc(t.les)} · ${TN(t.t)}${t.pts?' · '+t.pts+'/5':''}</small></div><button class="go sm" data-go="${t.id}" ${blocked?'disabled title="أكمل فحص التقدّم أولًا"':''}>ابدأ</button></div>`}
 const cnt=t=>{const ob=t.items.filter(i=>!i.k);return{h:ob.filter(i=>i.src==='h'||isTF(i)).length,k:ob.filter(i=>!(i.src==='h'||isTF(i))).length,e:t.items.length-ob.length}};
-const stIcon=t=>t.st==='m'?'<b class="lst m" title="متقَن">✓</b>':t.st==='l'?'<b class="lst l" title="متعلَّم">●</b>':ready(t)?'<b class="lst r" title="جاهز للتعلّم">○</b>':'<b class="lst k" title="يحتاج تمهيدًا">🔒</b>';
+const stIcon=t=>(gained(t)?'<b class="lst g" title="تقدّمت فيها بعد الفحص المعرفيّ">↑</b>':'')+(t.st==='m'?'<b class="lst m" title="متقَن">✓</b>':t.st==='l'?'<b class="lst l" title="متعلَّم">●</b>':ready(t)?'<b class="lst r" title="جاهز للتعلّم">○</b>':'<b class="lst k" title="يحتاج تمهيدًا">🔒</b>');
 function lessonRow(t,num){const c=cnt(t),blocked=kcDue();
- return`<div class="topic les ${t.st}">${num?`<b class="lnum" style="background:${t.s.c}">${num}</b>`:`<span class="dot" style="background:${t.s.c}"></span>`}${stIcon(t)}<div class="t"><div>${esc(t.les.replace(/^[^:]*:\s*/,''))}</div><small>${esc(t.n)}${t.intro.pg?' · كتاب الطالب ص '+t.intro.pg:''}</small><div class="mix"><span class="mk">نمط الكتاب ${c.k}</span><span class="mh">نمط الامتحان ${c.h}</span><span class="me">مقالي ${c.e}</span><span class="lv" title="ثلاثة مستويات متدرّجة"><i></i><i></i><i></i></span>${!ready(t)&&t.st==='r'?`<span class="pre">يُنصح أوّلًا: ${t.pre.filter(p=>byId[p].st==='r').map(p=>esc(byId[p].n)).join('، ')}</span>`:''}</div></div><button class="${t.st==='r'?'go':'ghost'} sm" data-go="${t.id}" ${blocked?'disabled title="أكمل فحص التقدّم أولًا"':''}>${t.st==='r'?'ابدأ':'راجع'}</button></div>`}
+ return`<div class="topic les ${t.st}">${num?`<b class="lnum" style="background:${t.s.c}">${num}</b>`:`<span class="dot" style="background:${t.s.c}"></span>`}${stIcon(t)}<div class="t"><div>${esc(t.les.replace(/^[^:]*:\s*/,''))}</div><small>${esc(t.n)}</small><div class="mix"><span class="mk">نمط الكتاب ${c.k}</span><span class="mh">نمط الامتحان ${c.h}</span><span class="me">مقالي ${c.e}</span><span class="lv" title="ثلاثة مستويات متدرّجة"><i></i><i></i><i></i></span>${!ready(t)&&t.st==='r'?`<span class="pre">يُنصح أوّلًا: ${t.pre.filter(p=>byId[p].st==='r').map(p=>esc(byId[p].n)).join('، ')}</span>`:''}</div></div><button class="${t.st==='r'?'go':'ghost'} sm" data-go="${t.id}" ${blocked?'disabled title="أكمل فحص التقدّم أولًا"':''}>${t.st==='r'?'ابدأ':'راجع'}</button></div>`}
 const genre=t=>(t.les.match(/^([^:]+):/)||[,''])[1].replace(/^(قصة قصيرة|قصة)$/,'قصة قصيرة');
 function lessonList(list,all){all=all||list;const terms=['T1','T2','T3'].filter(k=>list.some(t=>t.t===k));
  return terms.map(k=>`<div class="sub2">${TN(k)} · ${list.filter(t=>t.t===k).length} دروس</div>`+list.filter(t=>t.t===k).map(t=>lessonRow(t,all.indexOf(t)+1)).join('')).join('')}
@@ -87,7 +97,7 @@ function showPop(g){const id=g.dataset.id,sub=g.dataset.sub||null,sv=S.find(x=>x
  let x=Math.min(Math.max(cx-pw/2,4),host.width-pw-4),y=cy<host.height/2?b.bottom-host.top+4:b.top-host.top-ph-4;y=Math.max(y,-20);P.style.left=x+'px';P.style.top=y+'px'}
 const hidePop=()=>{const P=$('wpop');if(P)P.hidden=true};
 function showLesPop(g){const t=byId[g.dataset.go],c=cnt(t),P=$('wpop'),host=$('wwrap').getBoundingClientRect(),b=g.getBoundingClientRect();
- P.innerHTML=`<h4><b class="lnum" style="background:${t.s.c}">${g.dataset.n}</b>${esc(t.les.replace(/^[^:]*:\s*/,''))}</h4><p class="pc">${esc(t.n)} · ${TN(t.t)}${t.intro.pg?' · ص '+t.intro.pg:''}</p><p class="pc">${{m:'متقَن ✓',l:'متعلَّم ●',r:ready(t)?'جاهز للتعلّم ○':'يُنصح بتمهيد قبله'}[t.st]}</p><div class="mix"><span class="mk">نمط الكتاب ${c.k}</span><span class="mh">نمط الامتحان ${c.h}</span><span class="me">مقالي ${c.e}</span></div><div class="acts" style="margin:10px 0 0"><button class="go sm" data-go="${t.id}" ${kcDue()?'disabled':''}>${t.st==='r'?'ابدأ الدرس':'راجع الدرس'}</button></div>`;
+ P.innerHTML=`<h4><b class="lnum" style="background:${t.s.c}">${g.dataset.n}</b>${esc(t.les.replace(/^[^:]*:\s*/,''))}</h4><p class="pc">${esc(t.n)} · ${TN(t.t)}</p><p class="pc">${{m:'متقَن ✓',l:'متعلَّم ●',r:ready(t)?'جاهز للتعلّم ○':'يُنصح بتمهيد قبله'}[t.st]}</p><div class="mix"><span class="mk">نمط الكتاب ${c.k}</span><span class="mh">نمط الامتحان ${c.h}</span><span class="me">مقالي ${c.e}</span></div><div class="acts" style="margin:10px 0 0"><button class="go sm" data-go="${t.id}" ${kcDue()?'disabled':''}>${t.st==='r'?'ابدأ الدرس':'راجع الدرس'}</button></div>`;
  P.hidden=false;const pw=P.offsetWidth,ph=P.offsetHeight,cx=b.left+b.width/2-host.left,cy=b.top+b.height/2-host.top;P.style.left=Math.min(Math.max(cx-pw/2,4),host.width-pw-4)+'px';P.style.top=Math.max(cy<host.height/2?b.bottom-host.top+4:b.top-host.top-ph-4,-20)+'px'}
 if(0)document.addEventListener('mouseover',e=>{const lg=e.target.closest&&e.target.closest('#wheel .lw');if(lg){clearTimeout(popT);showLesPop(lg);return}const g=e.target.closest&&e.target.closest('#wheel .sl');if(g){clearTimeout(popT);showPop(g);return}
  if(e.target.closest&&e.target.closest('#wpop')){clearTimeout(popT);return}if($('wpop')&&!$('wpop').hidden){clearTimeout(popT);popT=setTimeout(hidePop,300)}});
@@ -98,8 +108,9 @@ function drawSide(){
  const rd=list.filter(ready).sort((a,b)=>({c:0,f:1,'':2}[a.x]-{c:0,f:1,'':2}[b.x])),lk=list.filter(t=>t.st==='r'&&!ready(t));
  const subGroups=arr=>{const g=[...new Set(arr.map(t=>t.sub))];return g.map(sb=>`<div class="sub2">${esc(sb)}</div>`+arr.filter(t=>t.sub===sb).map(t=>topicRow(t)).join('')).join('')};
  let h='';
- if(!U.placed)h+=`<div class="banner"><p><strong>ابدأ بفحص المعرفة الأولي.</strong> نحو 16 سؤالًا بلا تصحيح فوري، تحدّد ما تعرفه فتمتلئ عجلتك وتظهر المهارات الجاهزة لك. إن لم تعرف الإجابة فاختر «لا أعرف».</p><div class="acts"><button class="go" id="place">ابدأ الفحص الأولي</button><button class="ghost" id="demo">استخدم بيانات نموذجية</button></div></div>`;
- else if(kcDue())h+=`<div class="banner"><p><strong>حان فحص التقدّم.</strong> تعلّمتَ ${U.since} مهارات منذ آخر فحص. الفحص يثبّت ما أتقنته، ويعيد إلى التعلّم ما يحتاج إلى مراجعة.</p><div class="acts"><button class="go" id="kc">ابدأ فحص التقدّم</button></div></div>`;
+ {const ks=['T1','T2','T3'].filter(k=>typeof TKC!=='undefined'&&TKC[k]&&!(U.tkc&&U.tkc[k])),k=term!=='all'&&ks.includes(term)?term:ks[0];
+ if(role==='s'&&k)h+=`<div class="banner"><p><strong>الفحص المعرفيّ ${TN(k).replace(/^ال/,"لل")}.</strong> فحص واحد شامل في مرحلة واحدة: ${TKC[k].items.length} سؤالًا تحليليًّا، سؤال لكلّ مهارة من مهارات ${TN(k)}، بلا تصحيح فوري. نتيجته خطّ الأساس أسفل عجلتك، وتُفتح بعده دروس الفصل.</p><div class="acts"><button class="go" data-tkgo="${k}">ابدأ الفحص المعرفيّ</button>${U.placed?'':'<button class="ghost" id="demo">استخدم بيانات نموذجية</button>'}</div></div>`;}
+ if(U.placed&&kcDue())h+=`<div class="banner"><p><strong>حان فحص التقدّم.</strong> تعلّمتَ ${U.since} مهارات منذ آخر فحص. الفحص يثبّت ما أتقنته، ويعيد إلى التعلّم ما يحتاج إلى مراجعة.</p><div class="acts"><button class="go" id="kc">ابدأ فحص التقدّم</button></div></div>`;
  const asg=assigned().map(id=>byId[id]).filter(t=>t&&t.st!=='m'&&t.st!=='l');
  if(U.placed&&asg.length)h+=`<div class="sec">مهامّ من معلّمك · ${asg.length}</div><div class="list">`+asg.map(t=>ready(t)?topicRow(t,1):`<div class="topic lock"><div class="t"><div>${esc(t.n)}</div><small>مُسندة. تحتاج أولًا: ${t.pre.filter(p=>byId[p].st==='r').map(p=>esc(byId[p].n)).join('، ')}</small></div></div>`).join('')+`</div>`;
  const ret=subs().filter(x=>x.who==='me'&&x.status!=='pending'&&!x.seen);
@@ -142,7 +153,7 @@ const sLabel=t=>esc(t.s.name)+(t.sub?' · '+esc(t.sub):'');
 let cur_t=null;
 function openIntro(id){hidePop();cur_t=byId[id];show('intro');const I=cur_t.intro;
  $('intro').innerHTML=`<div class="lhead"><button class="ghost" data-back="1">→ عجلتي</button><span class="chip" style="background:${cur_t.s.c}">${sLabel(cur_t)}</span><strong>${esc(cur_t.n)}</strong></div>
- <p class="sub" style="font-size:16px;color:var(--ink)">${esc(I.g)}</p>`+(()=>{const c=cnt(cur_t);return`<div class="imeta"><span>${esc(cur_t.les)}</span>${I.pg?`<span>كتاب الطالب ص ${I.pg}</span>`:''}${I.o?`<span>ناتج التعلّم: ${esc(I.o)}</span>`:''}</div><div class="ladder"><div><b>1</b>فهم مباشر</div><div><b>2</b>تطبيق واستنتاج</div><div><b>3</b>تحليل ونقد + مقالي</div></div><div class="mix big"><span class="mk">${c.k} أسئلة بنمط الكتاب</span><span class="mh">${c.h} أسئلة بنمط هيكل الامتحان</span><span class="me">${c.e} أسئلة مقالية</span></div>`})()+
+ <p class="sub" style="font-size:16px;color:var(--ink)">${esc(I.g)}</p>`+(()=>{const c=cnt(cur_t);return`<div class="imeta"><span>${esc(cur_t.les)}</span>${I.o?`<span>ناتج التعلّم: ${esc(String(I.o).replace(/\s*ARB(\.\d+)+\s*/g," ").trim())}</span>`:''}</div><div class="ladder"><div><b>1</b>فهم مباشر</div><div><b>2</b>تطبيق واستنتاج</div><div><b>3</b>تحليل ونقد + مقالي</div></div><div class="mix big"><span class="mk">${c.k} أسئلة بنمط الكتاب</span><span class="mh">${c.h} أسئلة بنمط هيكل الامتحان</span><span class="me">${c.e} أسئلة مقالية</span></div>`})()+
  (I.r?`<h2>القاعدة</h2><p class="rule">${esc(I.r)}</p>`:'')+(I.x?`<div class="ex">${I.x.map(([a,b])=>`<div>${esc(a)}<small>${esc(b)}</small></div>`).join('')}</div>`:'')+
  (I.p?`<div class="sec">نصّ الدرس</div>${block(I.p)}`:'')+(I.a?`<div class="sec">نصّ الاستماع</div>${block('@'+I.a)}`:'')+
  `<p class="sub" style="margin-top:16px">اجمع <strong>5 نقاط</strong> لتتعلّم المهارة. تبدأ الأسئلة <strong>أساسية</strong> ثم <strong>متوسطة</strong> ثم <strong>متقدّمة</strong>، وفي المستوى المتقدّم سؤال <strong>مقالي</strong> تقيّمه بنفسك بمعايير التصحيح ثم يراجعه معلّمك. الإجابة الصحيحة نقطة، وإجابتان صحيحتان متتاليتان دون شرح نقطتان، والخطأ ينقص نقطة.</p>
@@ -232,4 +243,4 @@ function placeDone(){T.forEach(t=>{t.st=X.p[t.id]>=.6?'m':'r';t.pts=0});U.placed
 function kcDone(){const out=[];Object.entries(X.res).forEach(([id,ok])=>{const t=byId[id],was=t.st;if(ok){t.st='m'}else{t.st=was==='m'?'l':'r';t.pts=0}out.push([t,was,t.st])});U.since=0;save();
  const lab={m:'متقنة',l:'متعلَّمة',r:'للمراجعة'};
  $('test').innerHTML=`<div class="done" style="text-align:start"><h1>نتيجة فحص التقدّم</h1><p class="sub">ما أجبتَ عنه صحيحًا صار متقَنًا، وما أخطأت فيه عاد إلى قائمة التعلّم لتراجعه.</p><div class="res">${out.map(([t,w,n])=>`<div><span class="dot" style="background:${t.s.c}"></span>${esc(t.n)}<span class="tag ${n==='m'?'up':'down'}">${lab[w]} ← ${lab[n]}</span></div>`).join('')}</div><button class="go" data-back="1">إلى عجلتي</button></div>`}
-function useDemo(){T.forEach(t=>{t.st=M0.includes(t.id)?'m':L0.includes(t.id)?'l':'r';t.pts=0});U.placed=true;U.since=L0.length;save();draw()}
+function useDemo(){T.forEach(t=>{t.st=M0.includes(t.id)?'m':L0.includes(t.id)?'l':'r';t.pts=0});U.placed=true;U.tkc={};['T1','T2','T3'].forEach(k=>{const ts=T.filter(t=>t.t===k);if(!ts.length)return;const ok=ts.filter(t=>t.st!=='r').map(t=>t.id),miss=ts.filter(t=>t.st==='r').map(t=>t.id);U.tkc[k]={ok,miss,pct:Math.round(100*ok.length/ts.length),t:Date.now(),demo:1}});U.since=L0.length;save();draw()}

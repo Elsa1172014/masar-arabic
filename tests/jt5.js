@@ -37,7 +37,7 @@ const vis=()=>['home','auth','classes','teach','learn','test','intro'].filter(x=
  click('[data-av="student"]');set('a_name','مريم الكعبي');set('a_un','mariam.k');set('a_pw','pass12');set('a_pw2','pass12');submit('[data-af="student"]');await sleep(80);
  console.log('7 student view',vis(),'| who',d.getElementById('who').textContent.trim().slice(0,40),'| placement banner',d.querySelector('#side').textContent.includes('فحص المعرفة'),'| demo hidden class',d.body.classList.contains('cloud'));
  // do the placement test
- const startB=[...d.querySelectorAll('#side button')].find(b=>/ابدأ/.test(b.textContent));click(startB);let k=0;while(d.querySelector('#test .opt')&&k<30){click(d.querySelectorAll('#test .opt')[0]);const c=d.querySelector('#tchk');if(c)click(c);k++}
+ click(d.querySelector('#side [data-tkgo]'));let k=0;while(d.querySelector('#xidk')&&k<80){click('#xidk');k++}click('[data-lxback]');
  await sleep(1500);const pr=DB.masar_progress.find(p=>p.student_id);console.log('8 placement q',k,'| progress synced',!!pr,'placed',pr&&pr.data.placed,'learned/mastered',pr&&Object.values(pr.data.st).filter(x=>x!=='r').length);
  // submit an essay record directly through the app's setSubs path via mock exam would be long; simulate with UI-independent call
  click('[data-out]');await sleep(80);console.log('9 logout view',vis());
@@ -48,7 +48,7 @@ const vis=()=>['home','auth','classes','teach','learn','test','intro'].filter(x=
  click('[data-ttab="asg"]');click([...d.querySelectorAll('[data-asg]')].pop());await sleep(20);console.log('12 assignment saved',DB.masar_assignments.length);
  click('[data-ttab="grade"]');console.log('13 grade tab ok',!!d.querySelector('#teach'));
  click('[data-out]');await sleep(50);set('a_user','MARIAM.K');set('a_pass','pass12');submit('[data-af="login"]');await sleep(80);
- console.log('14 student relogin view',vis(),'| progress restored placed',!d.querySelector('#side').textContent.includes('فحص المعرفة'),'| assignment banner',d.querySelector('#side').textContent.includes('معلّم'));
+ console.log('14 student relogin view',vis(),'| progress restored placed',!!(pr&&pr.data.tkc&&pr.data.tkc.T1),'| assignment banner',d.querySelector('#side').textContent.includes('معلّم'));
 
  click('[data-mock="T2"]');let m=0;while(d.querySelector('#tchk')&&m<30){click(d.querySelectorAll('.opt')[0]);click('#tchk');m++}
  d.querySelector('#mp0').value='الفكرة الرئيسة هي صون العرض';click('[data-wch="1"]');d.querySelector('#mpw').value='سيرتي الذاتية...';click('#mdone');await sleep(1500);

@@ -1,4 +1,4 @@
-/* ===== Lesson skills wheel data: G10 T1 r13 «بانَ الخَليطُ» (جرير) — كتاب الطالب ص 44–47 =====
+/* ===== Lesson skills wheel data: G10 T1 r13 «بانَ الخَليطُ» (جرير) — =====
    Item keys (the engine fills Grade, Term, Branch, Lesson, Source page, Outcome from the lesson):
    id · t type (mc اختيار من متعدّد | ms اختيار متعدّد للإجابات | tf صواب وخطأ مع التعليل | ord ترتيب | match مطابقة | ev تحديد الشاهد من النصّ)
    g subskill · lv level 1–5 · dok · bl Bloom · ln poem line(s) the item rests on · s quoted source · q question

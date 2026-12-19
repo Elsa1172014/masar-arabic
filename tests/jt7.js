@@ -19,12 +19,7 @@ click('#demo');click('#legend [data-id="read"]');click('#wheel .lw[data-start="r
 ok(!$('#lesson').hidden&&$('#lxouter')&&d.querySelectorAll('#lesson .lxs').length===6,'lesson opens beside the curriculum wheel with 6 skill slices');
 ok(/12 سؤالًا/.test($('#lesson').textContent)&&/15 سؤالًا/.test($('#lesson').textContent),'slices show question counts');
 click('[data-lxs="analyze"]');ok(/مقفلة/.test($('#lesson').textContent),'analysis locked until reading and language are mastered');
-click('#lesson .lxs[data-lxs="lang"]');ok(/فحص معرفيّ واحد/.test($('#lesson').textContent),'knowledge check required before the branch');
-click('[data-kcgo]');ok(/لا أعرف/.test($('#lesson').textContent)&&!$('#xhint'),'knowledge check: "I don\'t know", no hint');
-let n=0;while($('#xidk')&&n<20){const it=find();if(n<2){answer(true)}else click('#xidk');n++}
-ok(ST().base.lang&&ST().base.lang.n===KC.lang.n,'baseline saved after '+ST().base.lang.n+' items, level '+ST().base.lang.lvl);
-ok(!/الشرح/.test($('#lesson').textContent)||/سُجّل خطّ الأساس/.test($('#lesson').textContent),'no answers revealed in the check');
-click('[data-lxs="lang"]');ok($('#lesson .pts5'),'practice shows the 5-point bar');
+let n=0;click('#lesson .lxs[data-lxs="lang"]');ok(!/فحص معرفيّ واحد/.test($('#lesson').textContent),'no per-branch check once the term check is done');ok($('#lesson .pts5'),'practice shows the 5-point bar');
 // scoring rules
 let st=()=>ST().les.r13.lang;
 answer(true);ok(st().pts===1,'independent correct = +1');click('#xchk');
@@ -36,9 +31,7 @@ let g=0;while(!st().done&&g<30){if(!$('#xchk')){click('[data-lxs="lang"]');conti
 ok(st().done&&st().pts===5,'lang mastered by score (5/5 + verification) after '+st().n+' answers');
 ok(st().rv&&st().rv.due>Date.now(),'spaced review scheduled');
 // second skill in the same branch? reading has its own branch → its own check, run once
-click('[data-lxhome]');click('#lesson .lxs[data-lxs="read"]');ok(/فحص معرفيّ واحد/.test($('#lesson').textContent),'reading & listening branch has its own check');
-click('[data-kcgo]');ok($('#lesson .aud')||$('#lesson .psg'),'check shows its unseen text/audio');n=0;while($('#xidk')&&n<20){answer(n%2===0);n++}
-ok(ST().base.rl,'reading baseline saved');click('[data-lxs="read"]');
+click('[data-lxhome]');click('[data-lxs="read"]');
 g=0;while(!ST().les.r13.read.done&&g<40){if(!$('#xchk')){click('[data-lxs="read"]');continue}answer(true);click('#xchk');g++}
 ok(ST().les.r13.read.done,'reading mastered');click('[data-lxhome]');
 ok(!d.querySelector('#lesson .lxs[data-lxs="analyze"]').classList.contains('lock'),'analysis unlocked after reading + language');
